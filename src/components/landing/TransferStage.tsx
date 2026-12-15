@@ -38,7 +38,7 @@ const STEP_MS = 7000;
 const SEND_AMOUNT = 100;
 const MIN_SLIPPAGE = 0.01; // matches destMin = quote minus 1% in the send flow
 
-export default function TransferStage({ rate }: { rate?: number }) {
+export default function TransferStage({ rate, rateUnavailable = false }: { rate?: number; rateUnavailable?: boolean }) {
   const [active, setActive] = useState(0);
   const [run, setRun] = useState(0);
   const [auto, setAuto] = useState(true);
@@ -85,7 +85,7 @@ export default function TransferStage({ rate }: { rate?: number }) {
       <div className="lp-stage" role="group" aria-label={`Step ${active + 1}: ${STEPS[active].title}`}>
         <div key={`${active}-${run}`} className="lp-stage-inner">
           {active === 0 && <PathFinding />}
-          {active === 1 && <CostBreakdown rate={rate} reduced={reduced} />}
+          {active === 1 && <CostBreakdown rate={rate} rateUnavailable={rateUnavailable} reduced={reduced} />}
           {active === 2 && <WalletSigning />}
           {active === 3 && <Settlement />}
           {active === 4 && <Receipt rate={rate} reduced={reduced} />}
@@ -166,14 +166,14 @@ function PathFinding() {
 /* 2. Cost breakdown                                                          */
 /* -------------------------------------------------------------------------- */
 
-function CostBreakdown({ rate, reduced }: { rate?: number; reduced: boolean }) {
+function CostBreakdown({ rate, rateUnavailable, reduced }: { rate?: number; rateUnavailable: boolean; reduced: boolean }) {
   const receive = rate ? SEND_AMOUNT * rate : undefined;
   const counted = useCountUp(receive ?? 0, 1100, 1100, reduced);
   const minimum = receive ? receive * (1 - MIN_SLIPPAGE) : undefined;
 
   const rows: { k: string; v: React.ReactNode; total?: boolean; muted?: boolean }[] = [
     { k: "You send", v: `${fmt(SEND_AMOUNT)} USD` },
-    { k: "Rate", v: rate ? `1 USD = ${fmt(rate)} NGN` : "Loading live rate…" },
+    { k: "Rate", v: rate ? `1 USD = ${fmt(rate)} NGN` : rateUnavailable ? "Live rate unavailable" : "Loading live rate…" },
     { k: "Network fee", v: "0.00001 XLM" },
     { k: "RemitX fee", v: "None" },
     { k: "Recipient gets", v: receive ? `${fmt(counted)} NGN` : "—", total: true },
@@ -196,7 +196,7 @@ function CostBreakdown({ rate, reduced }: { rate?: number; reduced: boolean }) {
         ))}
       </dl>
       <p className="lp-caption">
-        Example for {fmt(SEND_AMOUNT)} USD at the live rate. The minimum is written into the transaction itself: if the market moves past it, the payment does not go through at a worse price. Anchors that handle cash in or out charge their own fees, shown separately.
+        {rate ? `Example for ${fmt(SEND_AMOUNT)} USD at the live rate.` : "Illustrative example only: no recipient amount is shown without a live rate."} The minimum is written into the transaction itself: if the market moves past it, the payment does not go through at a worse price. Anchors that handle cash in or out charge their own fees, shown separately.
       </p>
     </>
   );

@@ -12,7 +12,7 @@ interface RateData {
   fromAsset: string;
   toAsset: string;
   fetchedAt: string;
-  source: "cache" | "api" | "fallback";
+  source: "cache" | "api" | "stale";
 }
 
 interface Point {
@@ -296,15 +296,21 @@ export default function RatesPage() {
         <section aria-label={`${active} detail`}>
           <p className="rx-small">{active}</p>
           <p className="rx-figure mt-1 text-[40px] md:text-[48px]">
-            {current ? formatRate(current.rate) : <span className="rx-skel inline-block" style={{ width: 180, height: 44 }} />}
+            {current ? (
+              formatRate(current.rate)
+            ) : loading ? (
+              <span className="rx-skel inline-block" style={{ width: 180, height: 44 }} />
+            ) : (
+              "\u2013"
+            )}
           </p>
           <p className="rx-small mt-2">
-            {current ? `1 ${activeFrom} buys ${activeTo}. Updated ${formatTime(current.fetchedAt)}.` : "Waiting for the first rate."}
+            {current ? `1 ${activeFrom} buys ${activeTo}. Updated ${formatTime(current.fetchedAt)}.` : loading ? "Waiting for the first rate." : "This rate is unavailable right now. It will be retried automatically."}
           </p>
 
-          {current?.source === "fallback" && (
+          {current?.source === "stale" && (
             <div className="mt-4">
-              <Notice tone="caution">This is a built-in fallback value because live sources didn&apos;t respond. Don&apos;t rely on it for a transfer.</Notice>
+              <Notice tone="caution">This is the last known live value because live sources didn&apos;t respond on the latest refresh. Don&apos;t rely on it for a transfer.</Notice>
             </div>
           )}
 

@@ -27,10 +27,10 @@ const CITIES: Record<string, NodeCity> = {
 };
 
 const CORRIDORS: Corridor[] = [
-  { id: "usd-ngn", from: CITIES.NYC, to: CITIES.LOS, rate: "1 USD = ₦1,525", speed: "~4.8s" },
-  { id: "usd-gbp", from: CITIES.NYC, to: CITIES.LON, rate: "1 USD = £0.79", speed: "~5.1s" },
-  { id: "gbp-ngn", from: CITIES.LON, to: CITIES.LOS, rate: "1 GBP = ₦1,930", speed: "~4.6s" },
-  { id: "usd-php", from: CITIES.NYC, to: CITIES.MNL, rate: "1 USD = ₱58.2", speed: "~5.3s" },
+  { id: "usd-ngn", from: CITIES.NYC, to: CITIES.LOS, rate: "Live rate in app", speed: "~5s ledger close" },
+  { id: "usd-gbp", from: CITIES.NYC, to: CITIES.LON, rate: "Live rate in app", speed: "~5s ledger close" },
+  { id: "gbp-ngn", from: CITIES.LON, to: CITIES.LOS, rate: "Live rate in app", speed: "~5s ledger close" },
+  { id: "usd-php", from: CITIES.NYC, to: CITIES.MNL, rate: "Live rate in app", speed: "~5s ledger close" },
 ];
 
 function isLand(lat: number, lon: number): boolean {
@@ -520,7 +520,7 @@ export default function GlobeNetwork() {
           <span className="font-medium tracking-tight text-ink">Stellar Liquidity Mesh</span>
         </div>
         <div className="text-[12px] font-medium text-muted">
-          Avg. settlement <span className="font-semibold text-ink">{active.speed}</span>
+          Stellar <span className="font-semibold text-ink">{active.speed}</span>
         </div>
       </div>
 
@@ -541,7 +541,7 @@ export default function GlobeNetwork() {
         </div>
       </div>
 
-      {/* Active Corridor Live Summary */}
+      {/* Active corridor summary (illustrative map; rates are fetched live in the app) */}
       <div className="mt-1 rounded-xl bg-[#eeede9]/60 px-3.5 py-2.5">
         <div className="flex items-baseline justify-between text-[13px]">
           <span className="font-medium text-ink">
@@ -551,7 +551,7 @@ export default function GlobeNetwork() {
         </div>
         <div className="mt-1 flex items-center justify-between text-[11.5px] text-muted">
           <span>Direct DEX Path Payment</span>
-          <span className="font-medium text-positive">Zero bank markup</span>
+          <span className="font-medium text-positive">Testnet prototype</span>
         </div>
       </div>
 

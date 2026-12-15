@@ -252,7 +252,7 @@ export default function LoginPage() {
               {demoLoading ? "Opening demo..." : "Try the demo account"}
             </button>
             <p className="rx-small mt-3 text-center">
-              {isDemo ? "Demo mode active — millions of users flowing." : "Demo login: alice@remitx.dev with Password123!"}
+              {isDemo ? "Demo mode active — seeded testnet demo data, not real users or transfers." : "The demo button opens seeded testnet data. No credentials needed."}
             </p>
 
             <p className="mt-8 text-center text-[14.5px] text-muted">
@@ -277,8 +277,8 @@ export default function LoginPage() {
             <RouteTrace nodes={["You", "Stellar", "Home"]} animateKey="auth" />
             <ul className="mt-6 space-y-3 text-[14px] leading-[20px] text-ink-2">
               <li>Rate, fees and arrival time are shown before you confirm.</li>
-              <li>Transfers settle in about five seconds.</li>
-              <li>If escrowed funds are never released, you can refund them after expiry.</li>
+              <li>Testnet only and unaudited — do not send real funds.</li>
+              <li>Escrow is written and tested, but its testnet deployment is still pending.</li>
             </ul>
           </div>
         </aside>

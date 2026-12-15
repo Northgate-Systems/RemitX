@@ -6,6 +6,7 @@ import DotHands from "@/components/DotHands";
 import BrandMark from "@/components/BrandMark";
 import TransferStage from "@/components/landing/TransferStage";
 import EscrowDemo from "@/components/landing/EscrowDemo";
+import { mergeCardRates, parsePublicRate } from "@/lib/landing-rates";
 
 const LIVE_CURRENCIES = [
   { code: "USD", name: "US Dollar" },
@@ -26,22 +27,21 @@ export default function LandingClient() {
 
     const loadLiveRates = async () => {
       try {
+        // Each currency fails on its own: one bad response must not wipe
+        // out the rates that loaded, or any last known value.
         const results = await Promise.all(
           LIVE_CURRENCIES.filter((c) => c.code !== "USD").map(async (c) => {
-            const res = await fetch(`/api/public/rate?from=USD&to=${c.code}`);
-            const json = await res.json();
-            return { code: c.code, rate: res.ok ? parseFloat(json.data.rate) : null };
+            try {
+              const res = await fetch(`/api/public/rate?from=USD&to=${c.code}`);
+              if (!res.ok) return { code: c.code, rate: null };
+              return { code: c.code, rate: parsePublicRate(await res.json()) };
+            } catch {
+              return { code: c.code, rate: null };
+            }
           })
         );
         if (ignore) return;
-
-        const next: Record<string, number> = {};
-        for (const r of results) {
-          if (r.rate !== null) next[r.code] = r.rate;
-        }
-        setCardRates(next);
-      } catch {
-        // Keep last known values on a transient failure
+        setCardRates((previous) => mergeCardRates(previous, results));
       } finally {
         if (!ignore) setRatesLoading(false);
       }
@@ -56,6 +56,7 @@ export default function LandingClient() {
   }, []);
 
   const ticker = LIVE_CURRENCIES.filter((c) => c.code !== "USD");
+  const someRatesUnavailable = !ratesLoading && ticker.some((c) => !cardRates[c.code]);
 
   return (
     <>
@@ -80,7 +81,7 @@ export default function LandingClient() {
             <span>Moving Money</span>
             Across Borders.
           </h1>
-          <p>Instant cross-border settlements on Stellar, with 99% lower fees than banks.</p>
+          <p>Cross-border settlements on the Stellar test network, with the full cost shown before you sign.</p>
           <div className="cta">
             <Link href="/login">Get started</Link>
           </div>
@@ -93,7 +94,9 @@ export default function LandingClient() {
               <span style={{ color: "#111" }}>
                 {cardRates[c.code]
                   ? cardRates[c.code].toLocaleString(undefined, { maximumFractionDigits: 2 })
-                  : "…"}
+                  : ratesLoading
+                  ? "…"
+                  : "Unavailable"}
               </span>
             </div>
           ))}
@@ -143,7 +146,7 @@ export default function LandingClient() {
               <span>Follow one transfer</span>
               from your wallet to theirs.
             </h2>
-            <TransferStage rate={cardRates.NGN} />
+            <TransferStage rate={cardRates.NGN} rateUnavailable={!ratesLoading && !cardRates.NGN} />
           </div>
         </section>
 
@@ -156,7 +159,11 @@ export default function LandingClient() {
             </h2>
             <p className="mt-4 text-sm text-[#6b6b66] flex items-center gap-1.5">
               <span className={`w-1.5 h-1.5 rounded-full ${ratesLoading ? "bg-amber-400" : "bg-[#111]"} animate-pulse`}></span>
-              Live rates, refreshing every {LIVE_RATE_POLL_MS / 1000}s
+              {ratesLoading
+                ? "Loading live rates…"
+                : someRatesUnavailable
+                ? `Some live rates are unavailable right now. Retrying every ${LIVE_RATE_POLL_MS / 1000}s`
+                : `Live rates, refreshing every ${LIVE_RATE_POLL_MS / 1000}s`}
             </p>
             <div className="mt-10 grid grid-cols-2 md:grid-cols-4 gap-3 lg:gap-4">
               {LIVE_CURRENCIES.map((currency) => (
@@ -168,7 +175,9 @@ export default function LandingClient() {
                       ? "Base currency"
                       : cardRates[currency.code]
                       ? `1 USD = ${cardRates[currency.code].toLocaleString(undefined, { maximumFractionDigits: 4 })}`
-                      : "Loading…"}
+                      : ratesLoading
+                      ? "Loading…"
+                      : "Rate unavailable"}
                   </p>
                 </div>
               ))}
