@@ -43,6 +43,9 @@ model User {
   passwordHash     String
   stellarPublicKey String?   @unique
   kycStatus        KycStatus @default(pending)
+  sessionVersion   Int       @default(1)
+  failedLoginAttempts Int    @default(0)
+  lockedUntil      DateTime?
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
 
@@ -60,7 +63,7 @@ model Transaction {
   fromAmount       String            // stored as string to avoid precision loss with decimals
   toAmount         String?
   recipientAddress String
-  stellarTxHash    String?
+  stellarTxHash    String?   @unique
   escrowId         String?           // links to Escrow.id if this transaction uses the escrow contract
   status           TransactionStatus @default(pending)
   createdAt        DateTime          @default(now())
@@ -108,4 +111,12 @@ model Escrow {
   @@index([recipientAddress])
   @@index([status])
   @@map("escrows")
+}
+
+model Meta {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+
+  @@map("meta")
 }
