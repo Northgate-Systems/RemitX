@@ -103,7 +103,7 @@ describe("loginSchema", () => {
 
 describe("stellarSendSchema", () => {
   // A well-known valid testnet address (same one stellar-address.test.ts
-  // pins). Must be checksum-valid — a shape-only string like "G"+"A"*55
+  // pins). Must be checksum-valid; a shape-only string like "G"+"A"*55
   // passes the regex but fails isValidStellarPublicKey's checksum refine.
   const VALID_RECIPIENT = "GAAZI4TCR3TY5OJHCTJC2A4QSY6CJWJH5IAJTGKIN2ER7LBNVKOCCWN7";
 
@@ -191,13 +191,13 @@ describe("stellarSendSchema", () => {
 describe("stellarSubmitSchema", () => {
   it("accepts a well-formed submission", () => {
     expect(
-      stellarSubmitSchema.safeParse({ signedXdr: "AAAA...", transactionId: "tx-1" }).success
+      stellarSubmitSchema.safeParse({ signedXdr: "AAAA...", transactionId: "tx_1" }).success
     ).toBe(true);
   });
 
   it("rejects an empty signedXdr", () => {
     expect(
-      stellarSubmitSchema.safeParse({ signedXdr: "", transactionId: "tx-1" }).success
+      stellarSubmitSchema.safeParse({ signedXdr: "", transactionId: "tx_1" }).success
     ).toBe(false);
   });
 
