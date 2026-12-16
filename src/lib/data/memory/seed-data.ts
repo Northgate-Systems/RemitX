@@ -2,7 +2,8 @@ import type { User, Transaction, Rate, Escrow } from "../types";
 
 /**
  * Deterministic seed data for local development and review.
- * Data resets to this initial state on server restart.
+ * Data resets to this initial state on server restart. Local sample
+ * records only: no chain hash, contract or payment is claimed.
  *
  * Demo credentials:
  *   Email: alice@remitx.dev
@@ -49,7 +50,7 @@ export const SEED_TRANSACTIONS: Transaction[] = [
     fromAmount: "250.00",
     toAmount: "375000.00",
     recipientAddress: "GCKF7V32L2X2CVN2F4Q3S5P7JQZ6WFHVN3J2X2X2X2X2X2X2X2X2X2X2",
-    stellarTxHash: "4f7a29e1f57b6d1c8c9a3e2b4f6d8a0c2e4f6a8b0d2e4f6a8b0d2e4f6a8b0d2e",
+    stellarTxHash: null,
     escrowId: null,
     status: "confirmed",
     createdAt: "2026-02-01T08:30:00.000Z",
@@ -64,7 +65,7 @@ export const SEED_TRANSACTIONS: Transaction[] = [
     fromAmount: "500.00",
     toAmount: "3250.00",
     recipientAddress: "GDQP2KPQGKIHYJGXNUIYOMHARUARCA7DJT5FO2FFOOKY3IF2WS7UKLZ5",
-    stellarTxHash: "8a1b2c3d4e5f60718293a4b5c6d7e8f901a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6",
+    stellarTxHash: null,
     escrowId: "escrow_demo_001",
     status: "confirmed",
     createdAt: "2026-02-10T14:15:00.000Z",
@@ -99,7 +100,7 @@ export const SEED_ESCROWS: Escrow[] = [
     amount: "500.00",
     asset: "XLM",
     status: "locked",
-    depositTxHash: "8a1b2c3d4e5f60718293a4b5c6d7e8f901a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6",
+    depositTxHash: null,
     releaseTxHash: null,
     createdAt: "2026-02-10T14:15:00.000Z",
     expiresAt: "2026-02-17T14:15:00.000Z",
