@@ -1,8 +1,6 @@
 import { NextRequest } from "next/server";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
-import { isDemoRequest } from "@/lib/demo-mode";
-import { getDemoCorridors } from "@/lib/demo-mode";
 import { server, resolveAsset } from "@/lib/stellar";
 import { discoverRoutes } from "@/lib/routing";
 import { routeQuerySchema } from "@/lib/validations";
@@ -17,56 +15,12 @@ export const dynamic = "force-dynamic";
  * route by amount received, the alternatives, and a full cost breakdown.
  * Nothing here is mocked or hardcoded.
  *
- * In demo mode, all corridors are pre-opened so the platform looks fully
- * operational with millions of users flowing through the network.
+ * Demo sessions get the same real lookup. No corridor is invented.
  */
 export async function GET(request: NextRequest) {
   try {
     const user = await getCurrentUser();
     if (!user) return unauthorizedResponse();
-
-    // In demo mode, all corridors are open; fast-track route discovery.
-    if (await isDemoRequest()) {
-      const demoCorridors = await getDemoCorridors();
-
-      const { from, to, amount } = routeQuerySchema.parse({
-        from: request.nextUrl.searchParams.get("from") || "USDC",
-        to: request.nextUrl.searchParams.get("to") || "USD",
-        amount: request.nextUrl.searchParams.get("amount") || "100",
-      });
-
-      const fromUpper = from.toUpperCase();
-      const toUpper = to.toUpperCase();
-
-      // Find a demo corridor that matches the requested pair.
-      const corridor = demoCorridors.find(
-        (c) => c.from.toUpperCase() === fromUpper && c.to.toUpperCase() === toUpper
-      );
-
-      // If no exact corridor, use the first available as a fallback.
-      const matched = corridor || demoCorridors[0];
-
-      const demoRate = matched ? parseFloat(matched.rate) : 1;
-      const demoSend = parseFloat(amount);
-      const demoReceive = (demoSend * demoRate).toFixed(2);
-
-      return successResponse({
-        best: {
-          hops: [fromUpper, toUpper],
-          sendAmount: amount,
-          receiveAmount: demoReceive,
-          cost: {
-            source: "demo",
-            fees: "0.00",
-            arrivalSeconds: "5",
-            fromAmount: amount,
-            toAmount: demoReceive,
-          },
-        },
-        alternatives: [],
-        source: "demo",
-      });
-    }
 
     if (!rateLimit(`routes:${user.id}`, 60, 60_000).allowed) {
       return errorResponse("Too many requests. Please try again shortly.", 429);
