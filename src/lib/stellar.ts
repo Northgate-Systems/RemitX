@@ -1,5 +1,4 @@
 import {
-  Keypair,
   Networks,
   Horizon,
   Asset,
@@ -10,12 +9,13 @@ import { getRate } from "@/lib/rates";
 import { toStroops } from "@/lib/amounts";
 import { withTimeout } from "@/lib/http";
 import type { HorizonPathRecord } from "@/lib/routing";
+import { assertTestnet, testnetHorizonUrl } from "@/lib/testnet";
 
-const NETWORK = process.env.STELLAR_NETWORK || "testnet";
-export const HORIZON_URL = process.env.STELLAR_HORIZON_URL || "https://horizon-testnet.stellar.org";
-export const NETWORK_PASSPHRASE = NETWORK === "testnet" ? Networks.TESTNET : Networks.PUBLIC;
-export const EXPLORER_BASE =
-  NETWORK === "testnet" ? "https://stellar.expert/explorer/testnet" : "https://stellar.expert/explorer/public";
+assertTestnet(process.env.STELLAR_NETWORK);
+const NETWORK = "testnet";
+export const HORIZON_URL = testnetHorizonUrl(process.env.STELLAR_HORIZON_URL);
+export const NETWORK_PASSPHRASE = Networks.TESTNET;
+export const EXPLORER_BASE = "https://stellar.expert/explorer/testnet";
 const HORIZON_TIMEOUT_MS = 8000;
 
 export const server = new Horizon.Server(HORIZON_URL);
@@ -40,34 +40,6 @@ export function resolveAsset(code: string): Asset {
     throw new Error(`${envKey} is not a valid Stellar public key.`);
   }
   return new Asset(upper, issuer);
-}
-
-/** Generate a new Stellar keypair and fund it via Friendbot (testnet only).
- * The server never stores the secret key — it's returned once to the caller. */
-export async function createTestnetAccount(): Promise<{
-  publicKey: string;
-  secretKey: string;
-}> {
-  const keypair = Keypair.random();
-  const publicKey = keypair.publicKey();
-  const secretKey = keypair.secret();
-
-  if (NETWORK !== "testnet") {
-    throw new Error("Testnet account creation is only available on testnet");
-  }
-
-  // Fund via Friendbot (fire and forget — we still return the keypair even if funding lags)
-  try {
-    await withTimeout(
-      fetch(`https://friendbot.stellar.org?addr=${encodeURIComponent(publicKey)}`),
-      HORIZON_TIMEOUT_MS,
-      "Friendbot create+fund"
-    );
-  } catch {
-    // Funding may be async; account is still valid
-  }
-
-  return { publicKey, secretKey };
 }
 
 /** Ask Friendbot to fund a testnet account. Testnet only; the server never

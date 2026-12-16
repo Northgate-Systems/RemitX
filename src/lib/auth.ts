@@ -31,7 +31,7 @@ export function signToken(user: SafeUser, sessionVersion = 1): string {
   return jwt.sign(
     { sub: user.id, email: user.email, sv: sessionVersion },
     getJwtSecret(),
-    { expiresIn: "7d" }
+    { expiresIn: "7d", algorithm: "HS256" }
   );
 }
 
@@ -40,7 +40,7 @@ export function verifyToken(
   token: string
 ): { sub: string; email: string; sv: number } | null {
   try {
-    const decoded = jwt.verify(token, getJwtSecret()) as {
+    const decoded = jwt.verify(token, getJwtSecret(), { algorithms: ["HS256"] }) as {
       sub: string;
       email: string;
       sv?: number;

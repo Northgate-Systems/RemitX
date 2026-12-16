@@ -6,17 +6,18 @@
  *   2. The wallet signs the challenge. It is NEVER submitted to the network.
  *   3. POST /api/auth/wallet/verify     { transaction }  -> session cookie
  *
- * Why SEP-10 instead of a bespoke "sign this nonce" message: every Stellar wallet
+ * Why SEP-10 instead of a custom "sign this nonce" message: every Stellar wallet
  * can sign a transaction, while message signing (SEP-43) is not universal. The
  * challenge is bound to the account, the app's home domain and a short time window,
  * and each challenge is single-use.
  */
 import { Keypair, Networks, WebAuth } from "@stellar/stellar-sdk";
+import { assertTestnet } from "./testnet";
 
 const CHALLENGE_TTL_SECONDS = 300;
 
-const NETWORK_PASSPHRASE =
-  (process.env.STELLAR_NETWORK || "testnet") === "public" ? Networks.PUBLIC : Networks.TESTNET;
+assertTestnet(process.env.STELLAR_NETWORK);
+const NETWORK_PASSPHRASE = Networks.TESTNET;
 
 const globalState = globalThis as unknown as {
   __remitxSep10Key?: Keypair;
@@ -97,10 +98,17 @@ export function verifyChallenge(signedTransaction: string): { account: string } 
       domain
     );
 
+    // Single-use within this process, keyed by the challenge hash (the SEP-10
+    // nonce is inside the signed tx). LIMITATION: not distributed; another
+    // instance cannot see this map, so multi-instance production needs a
+    // shared store with the same expiry. Keep the entry until the tx's own
+    // maxTime (plus clock skew), not merely TTL-from-verify.
     const hash = tx.hash().toString("hex");
     const used = usedChallenges();
     if (used.has(hash)) throw new WalletAuthError("Challenge already used");
-    used.set(hash, Date.now() + CHALLENGE_TTL_SECONDS * 1000);
+    if (used.size >= 10_000) throw new WalletAuthError("Too many challenges; try again later");
+    const maxTime = Number(tx.timeBounds?.maxTime ?? 0);
+    used.set(hash, maxTime > 0 ? maxTime * 1000 + 60_000 : Date.now() + CHALLENGE_TTL_SECONDS * 1000);
 
     return { account: clientAccountID };
   } catch (err) {

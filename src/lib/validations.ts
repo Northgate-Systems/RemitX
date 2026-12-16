@@ -34,7 +34,7 @@ export const stellarSendSchema = z.object({
   toAsset: z.string().min(1, "Destination asset is required").max(10),
   amount: z
     .string()
-    .regex(/^\d+(\.\d{1,7})?$/, "Amount must be a positive number with at most 7 decimals")
+    .regex(/^\d{1,18}(\.\d{1,7})?$/, "Amount must be a positive number with at most 7 decimals")
     .refine((a) => Number(a) > 0, "Amount must be greater than zero"),
   // The regex alone accepts any 56-char G-string, so a single mistyped
   // character sails through it; the checksum is what actually catches typos.
@@ -51,13 +51,21 @@ export const routeQuerySchema = z.object({
   to: assetCode,
   amount: z
     .string()
-    .regex(/^\d+(\.\d{1,7})?$/, "Amount must be a positive number with at most 7 decimals")
+    .regex(/^\d{1,18}(\.\d{1,7})?$/, "Amount must be a positive number with at most 7 decimals")
     .refine((a) => Number(a) > 0, "Amount must be greater than zero"),
 });
 
+/** Ids this app actually creates: uuid, tx_ prefixed memory id, or Prisma cuid. */
+export const transactionIdValue = z.string().max(128).refine(
+  (v) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v)
+    || /^tx_[A-Za-z0-9_-]{1,100}$/.test(v)
+    || /^c[a-z0-9]{24}$/.test(v),
+  "Invalid transaction ID"
+);
+
 export const stellarSubmitSchema = z.object({
-  signedXdr: z.string().min(1, "Signed XDR is required"),
-  transactionId: z.string().min(1, "Transaction ID is required"),
+  signedXdr: z.string().min(1, "Signed XDR is required").max(32768),
+  transactionId: transactionIdValue,
 });
 
 export const rateQuerySchema = z.object({
@@ -66,5 +74,5 @@ export const rateQuerySchema = z.object({
 });
 
 export const transactionIdSchema = z.object({
-  id: z.string().uuid("Invalid transaction ID"),
+  id: transactionIdValue,
 });

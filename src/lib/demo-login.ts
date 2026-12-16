@@ -11,6 +11,11 @@ const DEMO_EMAIL = "alice@remitx.dev";
 const DEMO_PASSWORD = "Password123!";
 
 export async function performDemoLogin(request: NextRequest): Promise<Response> {
+  // A one click login is a local demo tool. In production it stays off
+  // unless the owner explicitly enables it in the host environment.
+  if (process.env.NODE_ENV === "production" && process.env.REMITX_ENABLE_DEMO_LOGIN !== "true") {
+    return errorResponse("Not found", 404);
+  }
   try {
     const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
     const rl = rateLimit(`demo-login:${ip}`, 20, 60_000);
