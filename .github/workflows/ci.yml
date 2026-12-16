@@ -18,6 +18,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci --legacy-peer-deps || npm install --no-audit
+      - run: npx prisma generate
       - run: npm run lint
       - run: npx tsc --noEmit
       - run: npm run test:coverage
