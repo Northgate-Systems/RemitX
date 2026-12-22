@@ -74,7 +74,19 @@ export async function proxy(request: NextRequest) {
   // Same-origin / non-browser fetches send no Origin header — always allow those.
   if (!isDev && pathname.startsWith("/api/")) {
     const origin = request.headers.get("origin");
-    if (origin && !getAllowedOrigins().includes(origin)) {
+    // Same-origin browser requests are always legitimate: the Origin host
+    // equals the host serving this deployment (production domain, Vercel
+    // preview URL, or local production build). Cross-origin requests must
+    // be on the explicit allowlist.
+    let sameOrigin = false;
+    if (origin) {
+      try {
+        sameOrigin = new URL(origin).host === request.nextUrl.host;
+      } catch {
+        sameOrigin = false;
+      }
+    }
+    if (origin && !sameOrigin && !getAllowedOrigins().includes(origin)) {
       logSecurityEvent("csrf_blocked", { origin, pathname, reason: "disallowed_origin" });
       return NextResponse.json(
         { success: false, error: "Origin not allowed" },
