@@ -61,3 +61,8 @@ export type Rate = Prisma.RateModel
  * 
  */
 export type Escrow = Prisma.EscrowModel
+/**
+ * Model Meta
+ * 
+ */
+export type Meta = Prisma.MetaModel
