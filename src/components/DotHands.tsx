@@ -57,8 +57,11 @@ export default function DotHands() {
       DPR = Math.min(2, window.devicePixelRatio || 1);
       canvas.width = Math.round(W * DPR);
       canvas.height = Math.round(H * DPR);
-      step = W < 760 ? Math.max(4.25, W / 92) : Math.max(5, W / 205);
-      rowStep = step * 2.05;
+      // Phones get a coarser grid: fewer, bigger, well-spaced dots instead
+      // of a dense cramped field. Rows sit closer to the column pitch so
+      // the spacing reads even in both directions.
+      step = W < 760 ? Math.max(5.5, W / 64) : Math.max(5, W / 205);
+      rowStep = step * (W < 760 ? 1.6 : 2.05);
       cols = Math.ceil(W / step);
       rows = Math.ceil(H / rowStep);
       R = step * 0.46;
@@ -76,16 +79,19 @@ export default function DotHands() {
       const portrait = H > W;
       const a = (2 * Math.PI * t) / LOOP;
       const ph = left ? 0 : Math.PI;
-      // Portrait phones: hands sit lower and further out to the edges so
-      // they frame the copy and rates instead of running underneath them.
-      // Portrait: scale by height, or the hands shrink to a thin band.
-      const hw = portrait ? Math.min(W * 1.0, H * 0.5) : W * 0.53;
-      const hh = hw * ((0.4 * 1520) / (0.47 * 2688));
-      const cy = H * (portrait ? 0.56 : 0.54);
-      const reach = (0.035 * Math.sin(a + ph) + 0.012 * Math.sin(2 * a + 1.3 + ph)) * W;
-      const scale = 1 + 0.07 * Math.sin(a + 0.9 + ph);
-      const rot = (left ? 1 : -1) * 0.045 * Math.sin(a + 2.1 + ph);
-      const bleed = portrait ? 0.2 : 0.045;
+      // Portrait phones: each hand is sized to fit inside the screen
+      // (about three-fifths of the width, almost no bleed, so nothing is
+      // cut off at the edges) and stretched taller than its source aspect
+      // so the pair fills the space between the CTA and the rates instead
+      // of collapsing into a thin band with a huge empty gap below.
+      // Fingertips land either side of centre, framing the CTA.
+      const hw = portrait ? W * 0.64 : W * 0.53;
+      const hh = hw * ((0.4 * 1520) / (0.47 * 2688)) * (portrait ? 2.3 : 1);
+      const cy = H * (portrait ? 0.60 : 0.54);
+      const reach = (0.035 * Math.sin(a + ph) + 0.012 * Math.sin(2 * a + 1.3 + ph)) * W * (portrait ? 0.45 : 1);
+      const scale = 1 + 0.07 * Math.sin(a + 0.9 + ph) * (portrait ? 0.5 : 1);
+      const rot = (left ? 1 : -1) * 0.045 * Math.sin(a + 2.1 + ph) * (portrait ? 0.5 : 1);
+      const bleed = portrait ? 0.03 : 0.045;
       const x = left ? reach - W * bleed : W - hw + W * bleed - reach;
       const px = left ? x : x + hw;
       c.save();
@@ -148,6 +154,12 @@ export default function DotHands() {
           v *= smooth(0.035, 0.11, cx);
           const ex = cx / (portrait ? 0.44 : 0.2);
           v *= smooth(0.85, 1.25, Math.hypot(ex, ey));
+          if (portrait) {
+            // Feather the outermost columns so the hands end softly
+            // instead of looking sliced by the screen edge.
+            const fx = (i + 0.5) / cols;
+            v *= smooth(0, 0.05, fx) * smooth(0, 0.05, 1 - fx);
+          }
           let lvl = 0;
           for (let k = LEVELS.length - 1; k >= 0; k--) {
             if (v >= LEVELS[k] - 0.13) { lvl = k; break; }

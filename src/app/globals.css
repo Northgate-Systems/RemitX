@@ -69,12 +69,14 @@ body { background: #f7f7f5; color: #111; -webkit-font-smoothing: antialiased; fo
 @media (max-width: 760px) {
   /* Short phones must fit nav, copy, hands and rates without overlap:
      svh tracks the visible area as browser chrome shows/hides. */
-  .hero { height: 100svh; min-height: 600px; }
+  /* Cap the hero below full screen height on tall phones: stretching to
+     100svh left a huge empty gap between the hands and the rates. */
+  .hero { height: min(100svh, 700px); min-height: 600px; }
   .hero-nav { justify-content: space-between; padding: calc(14px + env(safe-area-inset-top)) 16px 0; }
   .hero-nav a.lnk { display: none; }
   .hero-brand { margin-right: 0; min-height: 44px; padding-right: 8px; }
   .signin { margin-left: 0; display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; }
-  .hero-copy { top: 17%; width: min(100vw - 32px, 560px); }
+  .hero-copy { top: 15%; width: min(100vw - 32px, 560px); }
   .hero-copy h1 { font-size: clamp(34px, 10.2vw, 44px); line-height: 1.06; }
   .hero-copy p { margin-top: 16px; max-width: 32ch; font-size: 14.5px; line-height: 1.5; }
   .cta { margin-top: 28px; }
