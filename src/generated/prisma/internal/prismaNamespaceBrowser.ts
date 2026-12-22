@@ -54,7 +54,8 @@ export const ModelName = {
   User: 'User',
   Transaction: 'Transaction',
   Rate: 'Rate',
-  Escrow: 'Escrow'
+  Escrow: 'Escrow',
+  Meta: 'Meta'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -81,6 +82,9 @@ export const UserScalarFieldEnum = {
   passwordHash: 'passwordHash',
   stellarPublicKey: 'stellarPublicKey',
   kycStatus: 'kycStatus',
+  sessionVersion: 'sessionVersion',
+  failedLoginAttempts: 'failedLoginAttempts',
+  lockedUntil: 'lockedUntil',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -136,6 +140,15 @@ export const EscrowScalarFieldEnum = {
 } as const
 
 export type EscrowScalarFieldEnum = (typeof EscrowScalarFieldEnum)[keyof typeof EscrowScalarFieldEnum]
+
+
+export const MetaScalarFieldEnum = {
+  key: 'key',
+  value: 'value',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MetaScalarFieldEnum = (typeof MetaScalarFieldEnum)[keyof typeof MetaScalarFieldEnum]
 
 
 export const SortOrder = {
