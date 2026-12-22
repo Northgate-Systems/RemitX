@@ -268,6 +268,7 @@ export type TransactionOrderByWithRelationInput = {
 
 export type TransactionWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  stellarTxHash?: string
   AND?: Prisma.TransactionWhereInput | Prisma.TransactionWhereInput[]
   OR?: Prisma.TransactionWhereInput[]
   NOT?: Prisma.TransactionWhereInput | Prisma.TransactionWhereInput[]
@@ -277,14 +278,13 @@ export type TransactionWhereUniqueInput = Prisma.AtLeast<{
   fromAmount?: Prisma.StringFilter<"Transaction"> | string
   toAmount?: Prisma.StringNullableFilter<"Transaction"> | string | null
   recipientAddress?: Prisma.StringFilter<"Transaction"> | string
-  stellarTxHash?: Prisma.StringNullableFilter<"Transaction"> | string | null
   escrowId?: Prisma.StringNullableFilter<"Transaction"> | string | null
   status?: Prisma.EnumTransactionStatusFilter<"Transaction"> | $Enums.TransactionStatus
   createdAt?: Prisma.DateTimeFilter<"Transaction"> | Date | string
   confirmedAt?: Prisma.DateTimeNullableFilter<"Transaction"> | Date | string | null
   updatedAt?: Prisma.DateTimeFilter<"Transaction"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-}, "id">
+}, "id" | "stellarTxHash">
 
 export type TransactionOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -537,10 +537,6 @@ export type TransactionUncheckedUpdateManyWithoutUserNestedInput = {
 
 export type EnumTransactionStatusFieldUpdateOperationsInput = {
   set?: $Enums.TransactionStatus
-}
-
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
 }
 
 export type TransactionCreateWithoutUserInput = {
