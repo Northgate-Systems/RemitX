@@ -25,7 +25,7 @@ npm run dev
 
 No `.env`, no database, no credentials. The app starts with `DATA_MODE=memory`: a deterministic, seeded in-memory store behind the repository layer in `src/lib/data/`. Everything resets when the server restarts. `GET /api/health` reports `dataMode`, and the server logs the active mode at startup.
 
-`DATA_MODE=prisma` selects the real Prisma/Postgres adapter in `src/lib/data/prisma/`. It is code-complete but not live-verified: provision Postgres, set `DATABASE_URL`, run `prisma generate` and `prisma migrate deploy`, then integration-test against a throwaway database before trusting it.
+`DATA_MODE=prisma` selects the real Prisma/Postgres adapter in `src/lib/data/prisma/`. Verified 2026-12-22 against real Postgres: `prisma migrate deploy` applies cleanly, register/login/logout, SEP-10 wallet linking, transaction listing and send pre-flight all pass, and users persist across server restarts. CI runs this on every push (`.github/workflows/ci.yml` integration job, `scripts/verify-integration.mjs`). To use it: provision Postgres, set `DATABASE_URL`, run `prisma generate` and `prisma migrate deploy`, set `DATA_MODE=prisma`.
 
 To use testnet features (balances, Friendbot funding, routes) you only need network access to Horizon. Non-XLM assets need an issuer, e.g. `STELLAR_USDC_ISSUER`; see `.env.example`.
 
