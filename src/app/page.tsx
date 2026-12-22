@@ -1,21 +1,22 @@
 import type { Metadata } from "next";
 import LandingClient from "./landing-client";
+import { APP_URL } from "@/lib/app-url";
 
 export const metadata: Metadata = {
-  title: "RemitX | Send Money Smarter, Cheaper, Faster",
+  title: "RemitX | Stellar Testnet Remittance Prototype",
   description:
-    "RemitX leverages the Stellar Network to deliver instant cross-border settlements with lower fees than traditional banking. Send money globally in seconds.",
+    "RemitX is a Stellar testnet prototype for cross-border remittances: compare routes, see the full cost and guaranteed minimum before signing. No real funds.",
   openGraph: {
-    title: "RemitX | Send Money Smarter, Cheaper, Faster",
+    title: "RemitX | Stellar Testnet Remittance Prototype",
     description:
-      "RemitX leverages the Stellar Network to deliver instant cross-border settlements with lower fees than traditional banking.",
-    url: "https://remitx.app",
+      "RemitX is a Stellar testnet prototype for cross-border remittances: compare routes, see the full cost and guaranteed minimum before signing. No real funds.",
+    url: APP_URL,
     images: [
       {
         url: "/image/Remitx.png",
         width: 1200,
         height: 630,
-        alt: "RemitX - Send Money Smarter, Cheaper, Faster",
+        alt: "RemitX - Stellar testnet remittance prototype",
       },
     ],
   },

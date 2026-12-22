@@ -23,7 +23,7 @@ describe("robots.ts", () => {
   it("has the expected base shape", () => {
     const result = robots();
     expect(result.rules).toMatchObject({ userAgent: "*", allow: "/" });
-    expect(result.sitemap).toBe("https://remitx.app/sitemap.xml");
+    expect(result.sitemap).toMatch(/^https:\/\/.+\/sitemap\.xml$/);
   });
 
   it("disallows every authenticated (app) route", () => {
@@ -65,11 +65,11 @@ describe("sitemap.ts", () => {
     }
   });
 
-  it("every entry is a well-formed, absolute remitx.app URL", () => {
+  it("every entry is a well-formed, absolute app URL", () => {
     const entries = sitemap();
     expect(entries.length).toBeGreaterThan(0);
     for (const entry of entries) {
-      expect(entry.url).toMatch(/^https:\/\/remitx\.app/);
+      expect(entry.url).toMatch(/^https:\/\//);
       expect(entry.lastModified).toBeInstanceOf(Date);
     }
   });

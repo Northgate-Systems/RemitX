@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { data } from "@/lib/data";
 import { getCurrentUser } from "@/lib/auth";
-import { buildSendTransaction, resolveAsset, server, NETWORK_PASSPHRASE } from "@/lib/stellar";
+import { buildSendTransaction, checkRecipientAccount, resolveAsset, server, NETWORK_PASSPHRASE } from "@/lib/stellar";
 import { discoverRoutes } from "@/lib/routing";
 import { applySlippageBps, fromStroops, toStroops } from "@/lib/amounts";
 import { stellarSendSchema } from "@/lib/validations";
@@ -64,6 +64,13 @@ export async function POST(request: NextRequest) {
       destAsset = resolveAsset(to);
     } catch (err) {
       return errorResponse(err instanceof Error ? err.message : "Unsupported asset", 422);
+    }
+    if (cleanRecipient === user.stellarPublicKey) {
+      return errorResponse("That is your own wallet address. Enter the recipient's address instead.", 422);
+    }
+    const recipientCheck = await checkRecipientAccount(cleanRecipient, destAsset);
+    if (!recipientCheck.ok) {
+      return errorResponse(recipientCheck.reason ?? "Recipient could not be verified.", 422);
     }
     const discovery = await discoverRoutes(
       { from, to, amount, sourceAsset, destAsset },

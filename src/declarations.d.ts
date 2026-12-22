@@ -17,17 +17,3 @@ declare module "@/generated/prisma/client" {
     [key: string]: unknown;
   }
 }
-
-declare module "@supabase/supabase-js" {
-  export function createClient<_T = unknown>(
-    url: string,
-    key: string,
-    options?: Record<string, unknown>
-  ): SupabaseClient<_T>;
-
-  export class SupabaseClient<_T = unknown> {
-    from(table: string): unknown;
-    auth: unknown;
-    [key: string]: unknown;
-  }
-}

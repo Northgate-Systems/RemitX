@@ -20,7 +20,6 @@ export function applySecurityHeaders(response: NextResponse): NextResponse {
 // Development origins — localhost variants are all allowed in dev.
 // In production only the real domain + Vercel preview domains pass.
 export const ALLOWED_ORIGINS = new Set([
-  "https://remitx.app",
   "https://remitx.vercel.app",
   "http://localhost:3000",
   "http://localhost:3001",

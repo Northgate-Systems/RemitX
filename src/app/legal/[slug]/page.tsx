@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import BrandMark from "@/components/BrandMark";
+import { APP_URL } from "@/lib/app-url";
 
 const PAGES: Record<string, { title: string; intro: string; sections: Array<[string, string]> }> = {
   privacy: {
@@ -52,11 +53,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!page) return { title: "Legal" };
   return {
     title: page.title,
-    description: `${page.title} for RemitX, a Stellar Network cross-border payments platform.`,
+    description: `${page.title} for RemitX, a Stellar testnet remittance prototype.`,
     openGraph: {
       title: `${page.title} | RemitX`,
-      description: `${page.title} for RemitX, a Stellar Network cross-border payments platform.`,
-      url: `https://remitx.app/legal/${slug}`,
+      description: `${page.title} for RemitX, a Stellar testnet remittance prototype.`,
+      url: `${APP_URL}/legal/${slug}`,
       images: [{ url: "/image/Remitx.png", width: 1200, height: 630, alt: `RemitX - ${page.title}` }],
     },
     alternates: { canonical: `/legal/${slug}` },

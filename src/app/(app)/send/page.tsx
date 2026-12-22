@@ -55,6 +55,14 @@ export default function SendMoneyPage() {
   const [previousRate, setPreviousRate] = useState<string | null>(null);
   const [quoteLoading, setQuoteLoading] = useState(false);
   const [quotedAt, setQuotedAt] = useState<Date | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const tick = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(tick);
+  }, []);
+  const quoteAgeMs = quotedAt ? now - quotedAt.getTime() : null;
+  const quoteStale = quoteAgeMs !== null && quoteAgeMs > QUOTE_REFRESH_MS;
+  const quoteSecondsLeft = quoteAgeMs === null ? null : Math.max(0, Math.ceil((QUOTE_REFRESH_MS - quoteAgeMs) / 1000));
   const [quoteError, setQuoteError] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -120,19 +128,24 @@ export default function SendMoneyPage() {
     trimmedRecipient.length > 0 &&
     (recipientTouched || trimmedRecipient.length >= STELLAR_PUBLIC_KEY_LENGTH);
 
+  const isSelfSend = !!address && trimmedRecipient === address;
   const needsWallet = walletLoaded && !address;
-  const canContinue = numericAmount > 0 && recipientCheck.valid && !!best && !quoteLoading && !needsWallet;
+  const canContinue = numericAmount > 0 && recipientCheck.valid && !isSelfSend && !!best && !quoteLoading && !quoteStale && !needsWallet;
   const blocker = needsWallet
     ? "Connect a wallet to continue."
     : numericAmount <= 0
       ? "Enter an amount to continue."
-      : !recipientCheck.valid
-        ? "Enter a valid Stellar address to continue."
-        : !best
-          ? quoteLoading
-            ? "Finding the best route."
-            : "Waiting for a route."
-          : null;
+      : isSelfSend
+        ? "That is your own wallet. Enter the recipient's address."
+        : !recipientCheck.valid
+          ? "Enter a valid Stellar address to continue."
+          : quoteStale
+            ? "Quote expired. Refreshing it now."
+            : !best
+              ? quoteLoading
+                ? "Finding the best route."
+                : "Waiting for a route."
+              : null;
 
   const handleContinue = async () => {
     if (!canContinue) return;
@@ -282,7 +295,9 @@ export default function SendMoneyPage() {
               {showRecipientError
                 ? recipientCheck.message
                 : recipientCheck.valid
-                  ? "Valid address. The checksum matches. The account must already exist on the network."
+                  ? isSelfSend
+                    ? "That is your own wallet address."
+                    : "Valid address. The checksum matches. We verify the account and trustline before you sign."
                   : "A public key starting with G, 56 characters long."}
             </p>
           </div>
@@ -332,7 +347,11 @@ export default function SendMoneyPage() {
             </div>
 
             <p className="rx-small mt-3" aria-live="polite">
-              {quotedAt && best ? `Quote updated ${formatTime(quotedAt)}.` : "\u00A0"}
+              {quotedAt && best
+                ? quoteStale
+                  ? `Quote from ${formatTime(quotedAt)} expired. Refreshing.`
+                  : `Quote updated ${formatTime(quotedAt)}. Refreshes in ${quoteSecondsLeft}s. The guaranteed minimum is enforced on-chain.`
+                : "\u00A0"}
               {previousRate && rate && previousRate !== rate ? ` It moved from ${formatRate(previousRate)}.` : ""}
             </p>
 

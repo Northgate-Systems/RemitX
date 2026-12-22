@@ -7,7 +7,7 @@ Thanks for helping with RemitX. This repository mixes product work, SDK-style in
 1. Read the issue all the way through and leave a short comment that you are taking it.
 2. Wait for the maintainer to confirm if the issue asks for assignment or coordination.
 3. Keep one issue per PR unless the maintainer explicitly asks for a bundle.
-4. Work against the current code in `README.md` and the repo itself, not the older framing in `FOUNDATION.md`.
+4. Work against the current code in `README.md` and the repo itself, not the older framing in `docs/archive/FOUNDATION.md`.
 
 Example claim comment:
 

@@ -1,8 +1,8 @@
 # RemitX
 
-Cross-border remittances on Stellar: compare routes, see the full cost before you sign, settle in one ledger close. Optional on-chain escrow with expiry and refund.
+Cross-border remittances on Stellar testnet: compare routes, see the full cost and guaranteed minimum before you sign, with recipient account and trustline verified before a transaction is built. Optional on-chain escrow with expiry and refund.
 
-> **Status: testnet prototype.** The Soroban contracts are **not externally audited** and **not deployed** (see [docs/DEPLOYMENTS.md](docs/DEPLOYMENTS.md)). Do not use real funds. Data in the app is in-memory and resets on restart.
+> **Status: testnet prototype, built by Kelvin Tony Bidi ([Codex723](https://github.com/Codex723)).** The Soroban contracts are **not externally audited** and **not deployed** (see [docs/DEPLOYMENTS.md](docs/DEPLOYMENTS.md)). Do not use real funds. Default data mode is in-memory and resets on restart.
 
 ## What works today
 
@@ -11,7 +11,7 @@ Cross-border remittances on Stellar: compare routes, see the full cost before yo
 - **Non-custodial sending:** the server builds an unsigned path payment, your wallet signs it, the server checks the signed XDR matches what was quoted, then submits it.
 - **SEP-24 anchor lookup** from each anchor's `stellar.toml` and `/info`, failing gracefully when an anchor is down.
 - **Public receipt verification** at `/verify` by transaction hash, plus CSV/JSON export of your history.
-- **Escrow event indexer** for a deployed escrow contract (Soroban RPC `getEvents`, ledger cursor).
+- **Escrow event indexer** ready for a deployed escrow contract (Soroban RPC `getEvents`, ledger cursor); not run against a live contract yet.
 - Rust workspace in `contracts/` (escrow, exchange, staking, governance) and `core/` with tests, `cargo fmt` and clippy clean.
 
 Not verified in the authoring environment (network access to Horizon, Soroban RPC and Friendbot was blocked): live testnet routing, live wallet popups, and any deployment. Unit tests use mocked Horizon responses.
@@ -25,7 +25,7 @@ npm run dev
 
 No `.env`, no database, no credentials. The app starts with `DATA_MODE=memory`: a deterministic, seeded in-memory store behind the repository layer in `src/lib/data/`. Everything resets when the server restarts. `GET /api/health` reports `dataMode`, and the server logs the active mode at startup.
 
-`DATA_MODE=prisma` is a documented stub that throws "not enabled in this build". `prisma/schema.prisma` documents the intended production model; nothing reads a `DATABASE_URL`.
+`DATA_MODE=prisma` selects the real Prisma/Postgres adapter in `src/lib/data/prisma/`. It is code-complete but not live-verified: provision Postgres, set `DATABASE_URL`, run `prisma generate` and `prisma migrate deploy`, then integration-test against a throwaway database before trusting it.
 
 To use testnet features (balances, Friendbot funding, routes) you only need network access to Horizon. Non-XLM assets need an issuer, e.g. `STELLAR_USDC_ISSUER`; see `.env.example`.
 
@@ -44,7 +44,7 @@ CI runs the same checks plus `cargo audit` and `npm audit` (the latter two repor
 | Path | What |
 | --- | --- |
 | `src/app` | Next.js 16 pages and API routes |
-| `src/lib/data` | Repository interfaces, memory adapter, Prisma stub |
+| `src/lib/data` | Repository interfaces, memory adapter, Prisma adapter |
 | `src/lib` | Routing, Stellar helpers, SEP-10, SEP-24, indexer, tx guard |
 | `contracts/` | Soroban contracts (Rust) |
 | `core/` | Shared Rust security helpers |
@@ -64,7 +64,7 @@ CI runs the same checks plus `cargo audit` and `npm audit` (the latter two repor
 - [x] Escrow, Exchange, Staking, Governance contracts with tests
 - [ ] Verify routing and sending end to end on live testnet
 - [ ] Deploy contracts to testnet (see docs/DEPLOYMENTS.md)
-- [ ] Production persistence (Postgres via Prisma adapter)
+- [ ] Live-verify production persistence (Postgres via Prisma adapter)
 - [ ] Real SEP-24 interactive deposit/withdraw flow
 - [ ] Email delivery for password reset
 - [ ] External security audit
@@ -80,10 +80,10 @@ See [LICENSE](LICENSE).
 
 This is the **refined UI** (Inter, `rx-*` design system, Overview/Send/Review/Routes/Rates/Anchors/Activity/Support) running on the **v3 backend**: non-custodial wallet sign-in and signing, real Stellar path-finding with a full cost breakdown, a guaranteed minimum on every transfer, the indexer, SEP-24 anchor info, receipts verification at `/verify`, and CSV/JSON export.
 
-Removed from the refined UI project because v3 replaces them: the server-side wallet creation and secret-key signing routes (`/api/stellar/account`, `/api/stellar/sign-and-submit`) and the unused Supabase/Prisma client code.
+Removed because v3 replaces them: server-side wallet creation and secret-key signing (those routes now return 410), and the dead Supabase client code.
 
-Supported wallets: Albedo, xBull, Freighter, Rabet, Hana, Varial, LOBSTR and MetaMask (Stellar). Wallets that aren't installed show a "Get it" link in the connect dialog.
+Supported wallets: Albedo, xBull, Freighter, Rabet and Hana. Wallets that aren't installed show a "Get it" link in the connect dialog.
 
-Stellar best-practice alignment: [docs/STELLAR-SKILLS-ALIGNMENT.md](docs/STELLAR-SKILLS-ALIGNMENT.md). Open contributor tasks (Drips Wave): [docs/WAVE-ISSUES.md](docs/WAVE-ISSUES.md).
+Stellar best-practice alignment: [docs/STELLAR-SKILLS-ALIGNMENT.md](docs/STELLAR-SKILLS-ALIGNMENT.md). Open contributor tasks: [docs/WAVE-ISSUES.md](docs/WAVE-ISSUES.md). Historical build notes that no longer describe the code live in [docs/archive/](docs/archive/).
 
 Production needs `JWT_SECRET` (32+ characters); the server refuses to start without it.

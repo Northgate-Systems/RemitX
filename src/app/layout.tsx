@@ -6,13 +6,14 @@ import { WalletProvider } from "@/lib/wallet-context";
 import ConnectDialog from "@/components/wallet/ConnectDialog";
 import CookieBanner from "@/components/CookieBanner";
 import Analytics from "@/components/Analytics";
+import { APP_URL } from "@/lib/app-url";
 
 export const metadata: Metadata = {
   title: {
-    default: "RemitX | Send Money Smarter, Cheaper, Faster",
+    default: "RemitX | Stellar Testnet Remittance Prototype",
     template: "%s | RemitX",
   },
-  description: "RemitX leverages the Stellar Network to deliver instant cross-border settlements with lower fees than traditional banking.",
+  description: "RemitX is a Stellar testnet prototype for cross-border remittances: compare routes, see the full cost and guaranteed minimum before signing. No real funds.",
   keywords: ["remitx", "stellar", "cross-border payments", "remittance", "send money", "blockchain payments", "stablecoin"],
   authors: [{ name: "RemitX" }],
   creator: "RemitX",
@@ -20,23 +21,23 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://remitx.app",
+    url: APP_URL,
     siteName: "RemitX",
-    title: "RemitX | Send Money Smarter, Cheaper, Faster",
-    description: "RemitX leverages the Stellar Network to deliver instant cross-border settlements with lower fees than traditional banking.",
+    title: "RemitX | Stellar Testnet Remittance Prototype",
+    description: "RemitX is a Stellar testnet prototype for cross-border remittances: compare routes, see the full cost and guaranteed minimum before signing. No real funds.",
     images: [
       {
         url: "/image/Remitx.png",
         width: 1200,
         height: 630,
-        alt: "RemitX - Send Money Smarter, Cheaper, Faster",
+        alt: "RemitX - Stellar testnet remittance prototype",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "RemitX | Send Money Smarter, Cheaper, Faster",
-    description: "RemitX leverages the Stellar Network to deliver instant cross-border settlements with lower fees than traditional banking.",
+    title: "RemitX | Stellar Testnet Remittance Prototype",
+    description: "RemitX is a Stellar testnet prototype for cross-border remittances: compare routes, see the full cost and guaranteed minimum before signing. No real funds.",
     images: ["/image/Remitx.png"],
   },
   robots: {
@@ -54,7 +55,7 @@ export const metadata: Metadata = {
     shortcut: "/favicon.png",
     apple: "/apple-icon.png",
   },
-  metadataBase: new URL("https://remitx.app"),
+  metadataBase: new URL(APP_URL),
   alternates: {
     canonical: "/",
   },

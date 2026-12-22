@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { APP_URL } from "@/lib/app-url";
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -12,6 +13,6 @@ export default function robots(): MetadataRoute.Robots {
       // session for it.
       disallow: ["/api/", "/dashboard", "/send", "/review", "/activity", "/anchors", "/routes", "/support", "/rates"],
     },
-    sitemap: "https://remitx.app/sitemap.xml",
+    sitemap: `${APP_URL}/sitemap.xml`,
   };
 }

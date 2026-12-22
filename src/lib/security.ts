@@ -202,7 +202,7 @@ export function validateUpload(
 
 // ── CORS lockdown ───────────────────────────────────────────────────────
 export const ALLOWED_ORIGINS = new Set([
-  "https://remitx.app",
+  "https://remitx.vercel.app",
   "http://localhost:3000",
   "http://localhost:3001",
 ]);

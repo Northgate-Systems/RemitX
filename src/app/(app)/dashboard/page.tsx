@@ -25,7 +25,7 @@ interface NetworkStatus {
 
 const FIRST_TRANSFER_STEPS = [
   "Enter the amount and the recipient's Stellar address.",
-  "RemitX looks for the cheapest route for that corridor.",
+  "RemitX compares routes for that corridor and shows the full cost before you sign.",
   "Check the rate, fees and arrival time before anything is signed.",
   "Approve it in your wallet. It goes out as a Stellar path payment.",
   "The recipient is paid in about five seconds.",

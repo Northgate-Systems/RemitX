@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
+import { APP_URL } from "@/lib/app-url";
 
 export const metadata: Metadata = {
   title: "Sign In",
   description:
-    "Sign in to your RemitX account to send money globally over the Stellar Network with lower fees and instant settlement.",
+    "Sign in to the RemitX Stellar testnet prototype. No real funds.",
   openGraph: {
     title: "Sign In | RemitX",
     description:
-      "Sign in to your RemitX account to send money globally over the Stellar Network.",
-    url: "https://remitx.app/login",
+      "Sign in to the RemitX Stellar testnet prototype. No real funds.",
+    url: `${APP_URL}/login`,
     images: [
       {
         url: "/image/Remitx.png",

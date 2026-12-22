@@ -103,6 +103,54 @@ export async function getNetworkStatus(): Promise<{
   };
 }
 
+export interface RecipientCheck {
+  ok: boolean;
+  /** Plain-language reason when ok is false, safe to show the sender. */
+  reason?: string;
+}
+
+type AccountLoader = {
+  loadAccount(publicKey: string): Promise<{
+    balances: Array<{ asset_type: string; asset_code?: string; asset_issuer?: string }>;
+  }>;
+};
+
+/** Pre-flight the recipient before building a transaction: the account must
+ * exist on testnet and, for a non-XLM destination asset, already hold a
+ * trustline for it. Without this the failure only surfaces after signing as
+ * op_no_destination / op_no_trust. Horizon being unreachable is reported as
+ * unverified, never as a pass. */
+export async function checkRecipientAccount(
+  recipientAddress: string,
+  destAsset: Asset,
+  horizon: AccountLoader = server as unknown as AccountLoader
+): Promise<RecipientCheck> {
+  if (!STELLAR_PUBKEY_RE.test(recipientAddress)) {
+    return { ok: false, reason: "That recipient address is not a valid Stellar public key." };
+  }
+  let account;
+  try {
+    account = await withTimeout(horizon.loadAccount(recipientAddress), HORIZON_TIMEOUT_MS, "Horizon recipient lookup");
+  } catch (err: unknown) {
+    const status = (err as { response?: { status?: number } })?.response?.status;
+    if (status === 404) {
+      return { ok: false, reason: "That recipient account does not exist on Stellar testnet yet. Ask them to activate their wallet first." };
+    }
+    return { ok: false, reason: "Could not verify the recipient account right now. Try again in a moment." };
+  }
+  if (!destAsset.isNative()) {
+    const code = destAsset.getCode();
+    const issuer = destAsset.getIssuer();
+    const trusted = account.balances.some(
+      (b) => b.asset_code === code && b.asset_issuer === issuer
+    );
+    if (!trusted) {
+      return { ok: false, reason: `That recipient has no ${code} trustline yet, so they cannot receive ${code}. Ask them to add the trustline first.` };
+    }
+  }
+  return { ok: true };
+}
+
 /** Build an unsigned path_payment_strict_send transaction (XDR) for the wallet to sign. */
 export async function buildSendTransaction(params: {
   sourcePublicKey: string;

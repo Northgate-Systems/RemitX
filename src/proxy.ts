@@ -54,7 +54,7 @@ function getAllowedOrigins(): string[] {
     .filter(Boolean);
   return configured.length > 0
     ? configured
-    : ["https://remitx.app", "https://remitx.vercel.app"];
+    : ["https://remitx.vercel.app"];
 }
 
 export async function proxy(request: NextRequest) {
