@@ -105,7 +105,7 @@ export default function LandingClient() {
 
       <main>
         {/* What RemitX is, and what is wrong with the usual way */}
-        <section id="what" className="py-24 px-4 lg:px-8" style={{ background: "#f7f7f5" }}>
+        <section id="what" className="py-16 px-4 lg:py-24 lg:px-8" style={{ background: "#f7f7f5" }}>
           <div className="lp-wrap">
             <h2 className="lp-h2">
               <span>The old way hides the cost.</span>
@@ -140,7 +140,7 @@ export default function LandingClient() {
         </section>
 
         {/* How a transfer works: the animated stage */}
-        <section id="how-it-works" className="pb-24 px-4 lg:px-8" style={{ background: "#f7f7f5" }}>
+        <section id="how-it-works" className="pb-16 px-4 lg:pb-24 lg:px-8" style={{ background: "#f7f7f5" }}>
           <div className="lp-wrap">
             <h2 className="lp-h2 mb-12">
               <span>Follow one transfer</span>
@@ -151,7 +151,7 @@ export default function LandingClient() {
         </section>
 
         {/* Corridors */}
-        <section id="corridors" className="py-20 px-4 lg:px-8" style={{ background: "#efeee9" }}>
+        <section id="corridors" className="py-16 px-4 lg:py-20 lg:px-8" style={{ background: "#efeee9" }}>
           <div className="lp-wrap">
             <h2 className="lp-h2">
               <span>Supported</span>
@@ -167,7 +167,7 @@ export default function LandingClient() {
             </p>
             <div className="mt-10 grid grid-cols-2 md:grid-cols-4 gap-3 lg:gap-4">
               {LIVE_CURRENCIES.map((currency) => (
-                <div key={currency.code} className="bg-white border border-black/5 p-6 rounded-2xl">
+                <div key={currency.code} className="bg-white border border-black/5 p-5 sm:p-6 rounded-2xl min-w-0">
                   <p className="text-lg font-medium tracking-tight text-primary">{currency.code}</p>
                   <p className="text-xs text-[#7b7b7b]">{currency.name}</p>
                   <p className="text-xs font-medium text-[#111] mt-3">
@@ -186,7 +186,7 @@ export default function LandingClient() {
         </section>
 
         {/* Beyond a straight transfer: escrow and anchors */}
-        <section id="escrow" className="py-24 px-4 lg:px-8" style={{ background: "#f7f7f5" }}>
+        <section id="escrow" className="py-16 px-4 lg:py-24 lg:px-8" style={{ background: "#f7f7f5" }}>
           <div className="lp-wrap grid gap-14 lg:grid-cols-2 lg:gap-20">
             <div>
               <h2 className="lp-h2">
@@ -207,7 +207,7 @@ export default function LandingClient() {
             </div>
           </div>
 
-          <div className="lp-wrap mt-24 max-w-3xl lg:mx-0">
+          <div className="lp-wrap mt-16 lg:mt-24 max-w-3xl lg:mx-0">
             <h3 className="text-2xl font-medium tracking-[-0.03em] text-primary">Cash in and cash out through anchors</h3>
             <p className="lp-lede" style={{ marginTop: 12 }}>
               Anchors are the businesses that turn local money into Stellar assets and back. RemitX reads each anchor&rsquo;s
@@ -218,7 +218,7 @@ export default function LandingClient() {
         </section>
 
         {/* Why you can trust it */}
-        <section id="infrastructure" className="pb-24 px-4 lg:px-8" style={{ background: "#f7f7f5" }}>
+        <section id="infrastructure" className="pb-16 px-4 lg:pb-24 lg:px-8" style={{ background: "#f7f7f5" }}>
           <div className="lp-wrap">
             <h2 className="lp-h2">
               <span>Built so you never have to</span>
@@ -246,7 +246,7 @@ export default function LandingClient() {
         </section>
 
         {/* Honest status */}
-        <section id="status" className="pb-24 px-4 lg:px-8" style={{ background: "#f7f7f5" }}>
+        <section id="status" className="pb-16 px-4 lg:pb-24 lg:px-8" style={{ background: "#f7f7f5" }}>
           <div className="lp-wrap">
             <h2 className="lp-h2">
               <span>Where RemitX is today.</span>
@@ -282,7 +282,7 @@ export default function LandingClient() {
         </section>
 
         {/* Close */}
-        <section className="lp-band py-24 px-4 lg:px-8">
+        <section className="lp-band py-16 px-4 lg:py-24 lg:px-8">
           <div className="lp-wrap">
             <h2 className="lp-h2">
               <span>See the cost before you commit.</span>

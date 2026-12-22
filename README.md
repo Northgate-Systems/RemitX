@@ -82,7 +82,7 @@ This is the **refined UI** (Inter, `rx-*` design system, Overview/Send/Review/Ro
 
 Removed because v3 replaces them: server-side wallet creation and secret-key signing (those routes now return 410), and the dead Supabase client code.
 
-Supported wallets: Albedo, xBull, Freighter, Rabet and Hana. Wallets that aren't installed show a "Get it" link in the connect dialog.
+Supported wallets: Albedo, xBull, Freighter (Varial), Rabet and Hana. On phones the Varial extension cannot run in the browser, so the connect dialog routes Varial to WalletConnect (set `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID`, free at cloud.reown.com) and offers Albedo, which runs in the browser, first. Desktop wallets that aren't installed show a "Get it" link.
 
 Stellar best-practice alignment: [docs/STELLAR-SKILLS-ALIGNMENT.md](docs/STELLAR-SKILLS-ALIGNMENT.md). Open contributor tasks: [docs/WAVE-ISSUES.md](docs/WAVE-ISSUES.md). Historical build notes that no longer describe the code live in [docs/archive/](docs/archive/).
 

@@ -28,8 +28,8 @@ export default function CookieBanner() {
   if (!visible) return null;
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-[60] p-4 lg:p-6 pointer-events-none">
-      <div className="max-w-3xl mx-auto bg-white rounded-2xl shadow-2xl border border-black/5 p-5 lg:p-6 pointer-events-auto animate-slide-blur">
+    <div className="fixed bottom-0 left-0 right-0 z-[60] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:p-4 lg:p-6 pointer-events-none">
+      <div className="max-w-3xl mx-auto bg-white rounded-2xl shadow-2xl border border-black/5 p-4 sm:p-5 lg:p-6 pointer-events-auto animate-slide-blur">
         <div className="flex items-start gap-4">
           <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
             <Cookie size={20} className="text-primary" />
@@ -46,13 +46,13 @@ export default function CookieBanner() {
             <div className="flex flex-wrap gap-2">
               <button
                 onClick={accept}
-                className="px-4 py-2 bg-primary text-white rounded-full text-xs font-semibold hover:shadow-md transition-all active:scale-95"
+                className="min-h-[44px] px-5 bg-primary text-white rounded-full text-[13px] font-semibold hover:shadow-md transition-all active:scale-95"
               >
                 Accept All
               </button>
               <button
                 onClick={decline}
-                className="px-4 py-2 border border-neutral-200 text-neutral-600 rounded-lg text-xs font-semibold hover:bg-neutral-50 transition-all active:scale-95"
+                className="min-h-[44px] px-5 border border-neutral-200 text-neutral-600 rounded-full text-[13px] font-semibold hover:bg-neutral-50 transition-all active:scale-95"
               >
                 Decline
               </button>

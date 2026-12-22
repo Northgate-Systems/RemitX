@@ -2,8 +2,10 @@
 
 import { useEffect, useRef } from "react";
 
-const SHEET =
-  "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261030_025250_100df7b8-31fd-4614-aa4a-c1b7d5b6b273.png&w=1600&q=85";
+// Self-hosted so the hero hands never depend on a third-party image host
+// (a blocked or slow external request left phones with a blank hero).
+// Stored base64-encoded so it can travel through text-only repo tooling.
+const SHEET = "/image/hands-sheet.b64.txt";
 
 // [x, y, w, h] as fractions of the sheet
 const SRC = {
@@ -55,7 +57,7 @@ export default function DotHands() {
       DPR = Math.min(2, window.devicePixelRatio || 1);
       canvas.width = Math.round(W * DPR);
       canvas.height = Math.round(H * DPR);
-      step = Math.max(5, W / 205);
+      step = W < 760 ? Math.max(4.25, W / 92) : Math.max(5, W / 205);
       rowStep = step * 2.05;
       cols = Math.ceil(W / step);
       rows = Math.ceil(H / rowStep);
@@ -74,13 +76,17 @@ export default function DotHands() {
       const portrait = H > W;
       const a = (2 * Math.PI * t) / LOOP;
       const ph = left ? 0 : Math.PI;
-      const hw = W * (portrait ? 0.66 : 0.53);
+      // Portrait phones: hands sit lower and further out to the edges so
+      // they frame the copy and rates instead of running underneath them.
+      // Portrait: scale by height, or the hands shrink to a thin band.
+      const hw = portrait ? Math.min(W * 1.0, H * 0.5) : W * 0.53;
       const hh = hw * ((0.4 * 1520) / (0.47 * 2688));
-      const cy = H * (portrait ? 0.66 : 0.54);
+      const cy = H * (portrait ? 0.56 : 0.54);
       const reach = (0.035 * Math.sin(a + ph) + 0.012 * Math.sin(2 * a + 1.3 + ph)) * W;
       const scale = 1 + 0.07 * Math.sin(a + 0.9 + ph);
       const rot = (left ? 1 : -1) * 0.045 * Math.sin(a + 2.1 + ph);
-      const x = left ? reach - W * 0.045 : W - hw + W * 0.045 - reach;
+      const bleed = portrait ? 0.2 : 0.045;
+      const x = left ? reach - W * bleed : W - hw + W * bleed - reach;
       const px = left ? x : x + hw;
       c.save();
       c.scale(cols / W, rows / H);
@@ -155,8 +161,8 @@ export default function DotHands() {
       }
     };
 
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const img = new Image();
-    img.crossOrigin = "anonymous";
     img.onload = () => {
       const iw = img.naturalWidth, ih = img.naturalHeight;
       (Object.keys(SRC) as Key[]).forEach((k) => {
@@ -171,23 +177,44 @@ export default function DotHands() {
         tiles[k] = tc;
       });
       ready = true;
+      if (reduced) render(4); // one still frame, no animation loop
     };
-    img.src = SHEET;
+    fetch(SHEET)
+      .then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))))
+      .then((b64) => { img.src = `data:image/webp;base64,${b64.replace(/\s/g, "")}`; })
+      .catch(() => { /* hero copy and rates still render without the hands */ });
 
     resize();
-    window.addEventListener("resize", resize);
+    const onResize = () => {
+      resize();
+      if (reduced) render(4);
+    };
+    window.addEventListener("resize", onResize);
+    window.addEventListener("orientationchange", onResize);
+
+    // Pause the loop when the hero is scrolled past or the tab is hidden,
+    // so phones do not burn battery animating an off-screen canvas.
+    let onScreen = true;
+    const io = new IntersectionObserver(
+      (entries) => { onScreen = entries[0]?.isIntersecting ?? true; },
+      { threshold: 0 }
+    );
+    io.observe(canvas);
+
     const t0 = performance.now();
     const loop = (now: number) => {
       if (!alive) return;
-      render((now - t0) / 1000);
+      if (onScreen && !document.hidden) render((now - t0) / 1000);
       raf = requestAnimationFrame(loop);
     };
-    raf = requestAnimationFrame(loop);
+    if (!reduced) raf = requestAnimationFrame(loop);
 
     return () => {
       alive = false;
       cancelAnimationFrame(raf);
-      window.removeEventListener("resize", resize);
+      io.disconnect();
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("orientationchange", onResize);
     };
   }, []);
 

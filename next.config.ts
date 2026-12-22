@@ -20,12 +20,12 @@ const securityHeaders = [
       // Allow Google Fonts woff2 + Turnstile font assets
       "font-src 'self' https://fonts.gstatic.com data: https://challenges.cloudflare.com",
       // Allow our images + Turnstile injected pixel/favicon
-      "img-src 'self' data: blob: https://challenges.cloudflare.com https://images.higgs.ai https://d8j0ntlcm91z4.cloudfront.net https://stellar.creit.tech",
+      "img-src 'self' data: blob: https://challenges.cloudflare.com https://stellar.creit.tech https://api.web3modal.org",
       // Turnstile connects to challenges.cloudflare.com for widget + validation
       // Wallet hosts: Albedo and xBull sign through hosted pages and messages.
-      "connect-src 'self' https://horizon-testnet.stellar.org https://api.stellar.org https://challenges.cloudflare.com https://albedo.link https://wallet.xbull.app",
+      "connect-src 'self' https://horizon-testnet.stellar.org https://api.stellar.org https://challenges.cloudflare.com https://albedo.link https://wallet.xbull.app wss://relay.walletconnect.com https://relay.walletconnect.com https://api.web3modal.org https://pulse.walletconnect.org https://rpc.walletconnect.com",
       // Turnstile renders in an iframe hosted on challenges.cloudflare.com
-      "frame-src https://challenges.cloudflare.com https://albedo.link https://wallet.xbull.app",
+      "frame-src https://challenges.cloudflare.com https://albedo.link https://wallet.xbull.app https://verify.walletconnect.com https://verify.walletconnect.org",
       "worker-src 'self' blob:",
       "base-uri 'self'",
       "form-action 'self'",

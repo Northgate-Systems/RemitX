@@ -127,7 +127,7 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     // Apply to all routes except static files
-    "/((?!static|public|_next/static|_next/image|.*\\.png$|.*\\.svg$|.*\\.jpg$|.*\\.ico$|.*\\.css$|.*\\.js$).*)",
+    "/((?!static|public|_next/static|_next/image|.*\\.png$|.*\\.svg$|.*\\.jpg$|.*\\.jpeg$|.*\\.webp$|.*\\.avif$|.*\\.gif$|.*\\.ico$|.*\\.css$|.*\\.js$|.*\\.txt$|.*\\.xml$).*)",
     "/api/:path*",
   ],
 };

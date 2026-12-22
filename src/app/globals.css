@@ -45,9 +45,9 @@
 /* ============================================
    KINDRED-STYLE HERO
    ============================================ */
-html, body { height: 100%; }
+html, body { height: 100%; overflow-x: clip; }
 body { background: #f7f7f5; color: #111; -webkit-font-smoothing: antialiased; font-family: 'Inter', system-ui, sans-serif; }
-.hero { position: relative; height: 100vh; min-height: 660px; overflow: hidden; background: #f7f7f5; }
+.hero { position: relative; height: 100vh; height: 100svh; min-height: 660px; overflow: hidden; background: #f7f7f5; }
 .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .hero-nav { position: relative; z-index: 3; display: flex; justify-content: center; align-items: center; gap: clamp(18px, 2.6vw, 40px); padding-top: 36px; font-size: 13.5px; }
 .hero-brand { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; letter-spacing: -.01em; margin-right: 10px; color: #111; }
@@ -67,10 +67,32 @@ body { background: #f7f7f5; color: #111; -webkit-font-smoothing: antialiased; fo
 .hero-logos { position: absolute; z-index: 3; bottom: clamp(28px, 6vh, 64px); left: 0; right: 0; display: flex; justify-content: center; flex-wrap: wrap; gap: clamp(26px, 4.6vw, 66px); padding: 0 16px; color: #8d8d8d; font-size: clamp(14px, 1.18vw, 17px); font-weight: 500; letter-spacing: -.01em; }
 .hero-logos div { display: flex; align-items: center; gap: 7px; }
 @media (max-width: 760px) {
-  .hero-nav { justify-content: space-between; padding: 22px 18px 0; }
+  /* Short phones must fit nav, copy, hands and rates without overlap:
+     svh tracks the visible area as browser chrome shows/hides. */
+  .hero { height: 100svh; min-height: 600px; }
+  .hero-nav { justify-content: space-between; padding: calc(14px + env(safe-area-inset-top)) 16px 0; }
   .hero-nav a.lnk { display: none; }
-  .hero-copy { top: 20%; }
-  .hero-logos { gap: 14px 24px; font-size: 13px; }
+  .hero-brand { margin-right: 0; min-height: 44px; padding-right: 8px; }
+  .signin { margin-left: 0; display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; }
+  .hero-copy { top: 17%; width: min(100vw - 32px, 560px); }
+  .hero-copy h1 { font-size: clamp(34px, 10.2vw, 44px); line-height: 1.06; }
+  .hero-copy p { margin-top: 16px; max-width: 32ch; font-size: 14.5px; line-height: 1.5; }
+  .cta { margin-top: 28px; }
+  .cta a { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; min-width: 176px; padding: 0 26px; font-size: 14.5px; }
+  /* Rates: one row of three, never wrapping under the hands or off-screen. */
+  .hero-logos {
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px; padding: 0 16px; font-size: 12.5px; text-align: center;
+  }
+  .hero-logos div { flex-direction: column; gap: 2px; min-width: 0; }
+  .hero-logos span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+}
+@media (max-width: 760px) and (max-height: 680px) {
+  .hero { min-height: 560px; }
+  .hero-copy { top: 14.5%; }
+  .hero-copy h1 { font-size: clamp(32px, 9.6vw, 40px); }
+  .cta { margin-top: 22px; }
 }
 
 /* ==========================================================================
@@ -617,4 +639,38 @@ button.rx-walletrow:hover:not([disabled]) { background: rgba(17,17,17,.04); }
   .rx-demostat {
     grid-template-columns: 1fr;
   }
+}
+
+/* ==========================================================================
+   LANDING MOBILE (below the hero)
+   Phones: tighter section rhythm, readable stage type, 44px tap targets,
+   and controls that never wrap into blobs or push past the edge.
+   ========================================================================== */
+@media (max-width: 760px) {
+  .lp-h2 { font-size: clamp(29px, 8.4vw, 36px); line-height: 1.1; }
+  .lp-lede { margin-top: 16px; font-size: 15.5px; line-height: 1.6; }
+  .lp-compare { margin-top: 32px; }
+  .lp-compare-row { padding: 16px 0; gap: 4px; }
+  .lp-step { padding: 16px 0 16px 2px; min-height: 56px; }
+  .lp-step-title { font-size: 16.5px; line-height: 24px; }
+  .lp-step-body { font-size: 14.5px; }
+  .lp-stage { min-height: 0; }
+  .lp-stage-inner { padding: 20px 16px; gap: 16px; }
+  /* SVG labels are in viewBox units; bump them so they stay legible
+     when the 520-wide stage scales down to a phone. */
+  .lp-svg-label { font-size: 17px; }
+  .lp-svg-small { font-size: 15px; }
+  .lp-caption { font-size: 13.5px; }
+  .lp-verify { flex-wrap: wrap; padding: 12px 14px; gap: 4px 12px; }
+  .lp-settle-row { flex-wrap: wrap; gap: 10px 14px; }
+  /* Escrow toggle: two equal halves on one row, full tap height. */
+  .lp-escrow .rx-seg { display: flex; width: 100%; align-self: stretch; }
+  .lp-escrow .rx-seg button { flex: 1 1 0; justify-content: center; height: 44px; padding: 0 8px; font-size: 13px; white-space: nowrap; }
+  .lp-facts { margin-top: 28px; }
+  .lp-fact { padding: 18px 0; }
+  .lp-status { gap: 32px; margin-top: 28px; }
+  .lp-band .cta { margin-top: 28px; }
+  #corridors .grid > div { padding: 18px; min-width: 0; }
+  #corridors .grid p { overflow-wrap: anywhere; }
+  footer a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; }
 }

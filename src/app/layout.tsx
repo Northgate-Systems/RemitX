@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { DemoModeProvider } from "@/lib/demo-client";
 import { DemoBanner } from "@/components/demo/DemoBanner";
@@ -7,6 +7,13 @@ import ConnectDialog from "@/components/wallet/ConnectDialog";
 import CookieBanner from "@/components/CookieBanner";
 import Analytics from "@/components/Analytics";
 import { APP_URL } from "@/lib/app-url";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#f7f7f5",
+};
 
 export const metadata: Metadata = {
   title: {
