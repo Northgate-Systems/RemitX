@@ -227,7 +227,7 @@ export default function LandingClient() {
             <dl className="lp-facts">
               <div className="lp-fact">
                 <dt>Your keys stay in your wallet</dt>
-                <dd>Sign-in is a challenge your wallet signs, and every payment is signed there too. The server never sees a secret key. Albedo, xBull, Freighter, Rabet, Hana, LOBSTR and more connect through Stellar Wallets Kit.</dd>
+                <dd>Sign-in is a challenge your wallet signs, and every payment is signed there too. The server never sees a secret key. Varial, LOBSTR, Albedo, xBull and Hana connect through Stellar Wallets Kit.</dd>
               </div>
               <div className="lp-fact">
                 <dt>A guaranteed minimum on every transfer</dt>

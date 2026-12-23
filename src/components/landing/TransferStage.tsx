@@ -243,7 +243,7 @@ function WalletSigning() {
         </g>
       </svg>
       <p className="lp-caption">
-        Sign-in works the same way: a SEP-10 challenge that your wallet signs. Albedo, xBull, Freighter, Rabet, Hana and others are supported.
+        Sign-in works the same way: a SEP-10 challenge that your wallet signs. Varial, LOBSTR, Albedo, xBull and Hana are supported.
       </p>
     </>
   );

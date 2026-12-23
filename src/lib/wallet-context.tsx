@@ -53,7 +53,7 @@ function loadKit(): Promise<Kit> {
         import("@creit.tech/stellar-wallets-kit/types"),
       ]);
       const modules = defaultModules({
-        filterBy: (m) => /albedo|xbull|varial|freighter|rabet|hana|lobstr|metamask/i.test(m.productId + m.productName),
+        filterBy: (m) => /^(albedo|xbull|varial|freighter|hana|lobstr)$/i.test(m.productId),
       });
       // Mobile wallet apps (Varial included) cannot inject an extension into
       // a phone browser; they pair over WalletConnect. That needs a free

@@ -46,8 +46,14 @@ function displayName(w: RawWallet): string {
   return w.name;
 }
 
+/** Only popular Stellar wallets. MetaMask/Rabet and other non-Stellar or
+ * extension-only wallets never appear. */
+const ALLOWED = new Set(["albedo","varial","freighter","lobstr","xbull","hana",WALLET_CONNECT_ID]);
+/** Phone-app wallets: connect over WalletConnect, never an extension. */
+const MOBILE_APP = new Set(["varial","freighter","lobstr","hana"]);
+
 export function presentWallets(raw: RawWallet[], env: WalletEnv): WalletOption[] {
-  const options = raw.map((w): WalletOption => {
+  const options = raw.filter((w)=>ALLOWED.has(w.id.toLowerCase())).map((w): WalletOption => {
     const name = displayName(w);
     const base = { ...w, name, connectId: w.id, hint: null as string | null };
 
@@ -72,32 +78,33 @@ export function presentWallets(raw: RawWallet[], env: WalletEnv): WalletOption[]
     }
 
     const isVarial = w.id === "varial" || /varial|freighter/i.test(w.name);
-    if (isVarial && !w.isAvailable && (env.isMobile || env.inVarialApp)) {
+    if (MOBILE_APP.has(w.id.toLowerCase()) && !w.isAvailable && (env.isMobile || env.inVarialApp)) {
       if (env.walletConnectReady) {
         return {
           ...base,
           connectId: WALLET_CONNECT_ID,
           action: "connect",
-          hint: env.inVarialApp
+          hint: env.inVarialApp && isVarial
             ? "You are in the Varial app. Tap to approve the connection."
-            : "Opens the Varial app on this phone.",
+            : `Opens the ${name} app on this phone. No extension needed.`,
           rank: 1,
         };
       }
       return {
         ...base,
         action: "info",
-        hint: "The extension cannot run in a phone browser. Use Albedo above, or open RemitX inside the Varial app browser.",
+        hint: `Connects from the ${name} phone app. Use Albedo or xBull above to connect in this browser now.`,
         rank: 3,
       };
     }
 
     if (w.isAvailable) {
-      return { ...base, action: "connect", rank: env.isMobile ? 2 : 0 };
+      return { ...base, action: "connect", hint: env.isMobile ? "Works in this browser. No extension needed." : null, rank: env.isMobile ? 2 : 0 };
     }
 
     if (env.isMobile) {
-      return { ...base, action: "info", hint: "Desktop browser extension.", rank: 4 };
+      // No desktop-extension rows on a phone.
+      return { ...base, action: "info", hint: "Connects from its phone app.", rank: 4 };
     }
 
     return { ...base, action: "get", rank: 5 };
@@ -105,7 +112,7 @@ export function presentWallets(raw: RawWallet[], env: WalletEnv): WalletOption[]
 
   // The Varial row already routes to WalletConnect on mobile, so a second
   // WalletConnect row would offer the same connection twice.
-  const varialRoutesToWc = options.some((o) => o.id !== WALLET_CONNECT_ID && o.connectId === WALLET_CONNECT_ID);
+  const varialRoutesToWc = env.isMobile && options.some((o) => o.id !== WALLET_CONNECT_ID && o.connectId === WALLET_CONNECT_ID);
   const deduped = varialRoutesToWc ? options.filter((o) => o.id !== WALLET_CONNECT_ID) : options;
 
   return deduped.sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name));

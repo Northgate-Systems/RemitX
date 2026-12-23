@@ -4,6 +4,9 @@ import { presentWallets, type RawWallet } from "../wallet-options";
 const raw: RawWallet[] = [
   { id: "albedo", name: "Albedo", icon: "", url: "https://albedo.link/", isAvailable: true },
   { id: "varial", name: "Varial", icon: "", url: "https://varialwallet.com", isAvailable: false },
+  { id: "lobstr", name: "LOBSTR", icon: "", url: "https://lobstr.co", isAvailable: false },
+  { id: "hana", name: "Hana Wallet", icon: "", url: "https://hana.com", isAvailable: false },
+  { id: "metamask", name: "MetaMask", icon: "", url: "https://metamask.io", isAvailable: false },
   { id: "rabet", name: "Rabet", icon: "", url: "https://rabet.io", isAvailable: false },
   { id: "wallet_connect", name: "WalletConnect", icon: "", url: "https://walletconnect.com/", isAvailable: true },
 ];
@@ -15,8 +18,13 @@ describe("presentWallets on a phone", () => {
     expect(varial?.action).toBe("connect");
     expect(varial?.connectId).toBe("wallet_connect");
     expect(out.some((w) => w.action === "get")).toBe(false);
-    // No duplicate WalletConnect row offering the same connection.
-    expect(out.filter((w) => w.connectId === "wallet_connect")).toHaveLength(1);
+    // No generic WalletConnect row; app wallets route to it by name.
+    expect(out.some((w) => w.id === "wallet_connect")).toBe(false);
+    expect(out.find((w) => w.id === "lobstr")?.connectId).toBe("wallet_connect");
+    expect(out.find((w) => w.id === "hana")?.action).toBe("connect");
+    // Non-Stellar / extension-only wallets are removed.
+    expect(out.some((w) => w.id === "metamask" || w.id === "rabet")).toBe(false);
+    expect(out.some((w) => /desktop browser extension/i.test(w.hint ?? ""))).toBe(false);
   });
 
   it("puts Albedo first and explains Varial when WalletConnect is not configured", () => {
