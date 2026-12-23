@@ -10,13 +10,14 @@ import { applySecurityHeaders, logSecurityEvent } from "@/lib/security-edge";
 // See https://nextjs.org/docs/messages/middleware-to-proxy
 
 // Static assets that must never trigger auth/CORS logic.
-const PUBLIC_FILE = /\.(png|svg|jpg|jpeg|ico|css|js|map|txt|xml|webmanifest)$/;
+const PUBLIC_FILE = /\.(png|svg|jpg|jpeg|ico|css|js|map|txt|xml|toml|webmanifest)$/;
 
 const publicPathPrefixes = [
   "/_next/",
   "/favicon.ico",
   "/robots.txt",
   "/sitemap.xml",
+  "/.well-known/",
   "/api/auth/login",
   "/api/auth/register",
   "/api/auth/demo",
@@ -127,7 +128,7 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     // Apply to all routes except static files
-    "/((?!static|public|_next/static|_next/image|.*\\.png$|.*\\.svg$|.*\\.jpg$|.*\\.jpeg$|.*\\.webp$|.*\\.avif$|.*\\.gif$|.*\\.ico$|.*\\.css$|.*\\.js$|.*\\.txt$|.*\\.xml$).*)",
+    "/((?!static|public|_next/static|_next/image|.*\\.png$|.*\\.svg$|.*\\.jpg$|.*\\.jpeg$|.*\\.webp$|.*\\.avif$|.*\\.gif$|.*\\.ico$|.*\\.css$|.*\\.js$|.*\\.txt$|.*\\.xml$|.*\\.toml$).*)",
     "/api/:path*",
   ],
 };
