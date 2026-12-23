@@ -34,6 +34,9 @@ export default function DotHands() {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
+    // Hands are desktop-only: phones get clean copy, CTA and rates with
+    // no canvas work or image fetch at all.
+    if (window.matchMedia("(max-width: 760px)").matches) return;
     const canvas = ref.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -230,5 +233,5 @@ export default function DotHands() {
     };
   }, []);
 
-  return <canvas ref={ref} aria-hidden="true" />;
+  return <canvas ref={ref} className="hero-hands" aria-hidden="true" />;
 }

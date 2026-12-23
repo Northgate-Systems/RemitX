@@ -67,21 +67,20 @@ body { background: #f7f7f5; color: #111; -webkit-font-smoothing: antialiased; fo
 .hero-logos { position: absolute; z-index: 3; bottom: clamp(28px, 6vh, 64px); left: 0; right: 0; display: flex; justify-content: center; flex-wrap: wrap; gap: clamp(26px, 4.6vw, 66px); padding: 0 16px; color: #8d8d8d; font-size: clamp(14px, 1.18vw, 17px); font-weight: 500; letter-spacing: -.01em; }
 .hero-logos div { display: flex; align-items: center; gap: 7px; }
 @media (max-width: 760px) {
-  /* Short phones must fit nav, copy, hands and rates without overlap:
-     svh tracks the visible area as browser chrome shows/hides. */
-  /* Cap the hero below full screen height on tall phones: stretching to
-     100svh left a huge empty gap between the hands and the rates. */
-  .hero { height: min(100svh, 700px); min-height: 600px; }
+  /* No hands image on phones (desktop keeps it). Hero shrinks to fit
+     nav, copy, CTA and rates with no empty band where the hands were. */
+  .hero-hands { display: none; }
+  .hero { height: min(100svh, 560px); min-height: 520px; }
   .hero-nav { justify-content: space-between; padding: calc(14px + env(safe-area-inset-top)) 16px 0; }
   .hero-nav a.lnk { display: none; }
   .hero-brand { margin-right: 0; min-height: 44px; padding-right: 8px; }
   .signin { margin-left: 0; display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; }
-  .hero-copy { top: 15%; width: min(100vw - 32px, 560px); }
+  .hero-copy { top: 19%; width: min(100vw - 32px, 560px); }
   .hero-copy h1 { font-size: clamp(34px, 10.2vw, 44px); line-height: 1.06; }
   .hero-copy p { margin-top: 16px; max-width: 32ch; font-size: 14.5px; line-height: 1.5; }
   .cta { margin-top: 28px; }
   .cta a { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; min-width: 176px; padding: 0 26px; font-size: 14.5px; }
-  /* Rates: one row of three, never wrapping under the hands or off-screen. */
+  /* Rates: one row of three, never wrapping or off-screen. */
   .hero-logos {
     bottom: calc(16px + env(safe-area-inset-bottom));
     display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -91,8 +90,8 @@ body { background: #f7f7f5; color: #111; -webkit-font-smoothing: antialiased; fo
   .hero-logos span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 }
 @media (max-width: 760px) and (max-height: 680px) {
-  .hero { min-height: 560px; }
-  .hero-copy { top: 14.5%; }
+  .hero { min-height: 500px; }
+  .hero-copy { top: 17%; }
   .hero-copy h1 { font-size: clamp(32px, 9.6vw, 40px); }
   .cta { margin-top: 22px; }
 }
