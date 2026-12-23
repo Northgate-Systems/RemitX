@@ -6,7 +6,7 @@ Cross-border remittances on Stellar testnet: compare routes, see the full cost a
 
 ## What works today
 
-- **Wallet sign-in** with Albedo, xBull, Freighter, Rabet or Hana via Stellar Wallets Kit. Login is a SEP-10 challenge your wallet signs; the server never sees a secret key.
+- **Wallet sign-in** with Freighter (Varial), LOBSTR, Albedo, xBull or Hana via Stellar Wallets Kit. Login is a SEP-10 challenge your wallet signs; the server never sees a secret key.
 - **Route discovery** against Horizon strict-send path finding, ranked by amount received, with network fee and a guaranteed minimum (1% slippage) enforced in the transaction itself.
 - **Non-custodial sending:** the server builds an unsigned path payment, your wallet signs it, the server checks the signed XDR matches what was quoted, then submits it.
 - **SEP-24 anchor lookup** from each anchor's `stellar.toml` and `/info`, failing gracefully when an anchor is down.
@@ -14,7 +14,7 @@ Cross-border remittances on Stellar testnet: compare routes, see the full cost a
 - **Escrow event indexer** ready for a deployed escrow contract (Soroban RPC `getEvents`, ledger cursor); not run against a live contract yet.
 - Rust workspace in `contracts/` (escrow, exchange, staking, governance) and `core/` with tests, `cargo fmt` and clippy clean.
 
-Not verified in the authoring environment (network access to Horizon, Soroban RPC and Friendbot was blocked): live testnet routing, live wallet popups, and any deployment. Unit tests use mocked Horizon responses.
+Verified 2026-12-22: backend against real Postgres, and a 5 XLM testnet send end to end (prepared, signed, submitted, confirmed on Horizon, persisted). Live at https://remitxx.vercel.app in memory data mode until production Postgres is provisioned. Contracts are not deployed or audited.
 
 ## Development mode (no database)
 
@@ -52,7 +52,7 @@ CI runs the same checks plus `cargo audit` and `npm audit` (the latter two repor
 
 ## Docs
 
-[Architecture](docs/ARCHITECTURE.md) · [Threat model](docs/THREAT-MODEL.md) · [Stellar integration](docs/STELLAR-INTEGRATION.md) · [Contracts](docs/CONTRACTS.md) · [Deployments](docs/DEPLOYMENTS.md) · [Security notes](docs/SECURITY-NOTES.md) · [Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md)
+[Vision](docs/VISION.md) · [Architecture](docs/ARCHITECTURE.md) · [Threat model](docs/THREAT-MODEL.md) · [Stellar integration](docs/STELLAR-INTEGRATION.md) · [Contracts](docs/CONTRACTS.md) · [Deployments](docs/DEPLOYMENTS.md) · [Security notes](docs/SECURITY-NOTES.md) · [Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md)
 
 ## Roadmap
 
@@ -62,7 +62,7 @@ CI runs the same checks plus `cargo audit` and `npm audit` (the latter two repor
 - [x] Repository layer with in-memory adapter (no DB needed to develop)
 - [x] Escrow event indexer (not run against a live contract)
 - [x] Escrow, Exchange, Staking, Governance contracts with tests
-- [ ] Verify routing and sending end to end on live testnet
+- [x] Verify routing and sending end to end on live testnet
 - [ ] Deploy contracts to testnet (see docs/DEPLOYMENTS.md)
 - [ ] Live-verify production persistence (Postgres via Prisma adapter)
 - [ ] Real SEP-24 interactive deposit/withdraw flow
@@ -82,7 +82,7 @@ This is the **refined UI** (Inter, `rx-*` design system, Overview/Send/Review/Ro
 
 Removed because v3 replaces them: server-side wallet creation and secret-key signing (those routes now return 410), and the dead Supabase client code.
 
-Supported wallets: Albedo, xBull, Freighter (Varial), Rabet and Hana. On phones the Varial extension cannot run in the browser, so the connect dialog routes Varial to WalletConnect (set `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID`, free at cloud.reown.com) and offers Albedo, which runs in the browser, first. Desktop wallets that aren't installed show a "Get it" link.
+Supported wallets: Freighter (Varial), LOBSTR, Albedo, xBull and Hana, the popular Stellar wallets. On phones, Varial, LOBSTR and Hana connect to their apps over WalletConnect (set `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID`, free at cloud.reown.com); extensions are desktop only. Albedo and xBull connect in the phone browser with nothing to install. Desktop wallets that aren't installed show a "Get it" link.
 
 Stellar best-practice alignment: [docs/STELLAR-SKILLS-ALIGNMENT.md](docs/STELLAR-SKILLS-ALIGNMENT.md). Open contributor tasks: [docs/WAVE-ISSUES.md](docs/WAVE-ISSUES.md). Historical build notes that no longer describe the code live in [docs/archive/](docs/archive/).
 

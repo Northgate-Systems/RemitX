@@ -1,0 +1,9 @@
+# RemitX is a Stellar testnet remittance prototype, not an anchor.
+# This file is SEP-1 discovery for the application only.
+# It does not advertise deposit, withdrawal, or payout services.
+NETWORK_PASSPHRASE="Test SDF Network ; September 2015"
+
+[DOCUMENTATION]
+ORG_NAME="RemitX"
+ORG_DESCRIPTION="Cross-border remittance prototype on Stellar testnet. Compare routes, see full cost and guaranteed minimum before signing."
+ORG_URL="https://remitxx.vercel.app"
