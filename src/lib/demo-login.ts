@@ -4,6 +4,7 @@ import { hashPassword, signToken, setSessionCookie, toSafeUser } from "@/lib/aut
 import { setDemoCookie } from "@/lib/demo-mode";
 import { successResponse, errorResponse } from "@/lib/api-response";
 import { rateLimit, logSecurityEvent } from "@/lib/security";
+import { isDemoLoginEnabled } from "@/lib/demo-login-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -11,10 +12,14 @@ const DEMO_EMAIL = "alice@remitx.dev";
 const DEMO_PASSWORD = "Password123!";
 
 export async function performDemoLogin(request: NextRequest): Promise<Response> {
-  // A one click login is a local demo tool. In production it stays off
-  // unless the owner explicitly enables it in the host environment.
-  if (process.env.NODE_ENV === "production" && process.env.REMITX_ENABLE_DEMO_LOGIN !== "true") {
-    return errorResponse("Not found", 404);
+  // Testnet prototype: demo login is on unless explicitly disabled with
+  // REMITX_ENABLE_DEMO_LOGIN=false (see demo-login-gate.ts). When it is
+  // disabled, say so plainly instead of a misleading "Not found".
+  if (!isDemoLoginEnabled()) {
+    return errorResponse(
+      "The demo account is disabled on this deployment. Create an account or sign in instead.",
+      403
+    );
   }
   try {
     const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
