@@ -8,14 +8,15 @@ import {
   logSecurityEvent,
   readBodyWithLimit,
 } from "@/lib/security";
+import { getClientIp } from "@/lib/client-ip";
 
 // API routes must not pre-render
 export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest) {
   try {
-    const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-    const rl = rateLimit(`reset-password:${ip}`, 5, 60_000);
+    const ip = getClientIp(request);
+    const rl = await rateLimit(`reset-password:${ip}`, 5, 60_000);
     if (!rl.allowed) {
       logSecurityEvent("rate_limited", { ip, endpoint: "reset-password" });
       return errorResponse("Too many attempts. Please try again later.", 429);

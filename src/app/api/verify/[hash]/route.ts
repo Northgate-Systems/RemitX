@@ -3,13 +3,16 @@ import { server, EXPLORER_BASE } from "@/lib/stellar";
 import { getReceipt, ReceiptNotFoundError, type HorizonLike } from "@/lib/receipt";
 import { successResponse, errorResponse } from "@/lib/api-response";
 import { rateLimit } from "@/lib/security";
+import { getClientIp } from "@/lib/client-ip";
 
 export const dynamic = "force-dynamic";
 
 /** Public: confirm a transfer by its Stellar transaction hash, read from Horizon. */
 export async function GET(request: NextRequest, { params }: { params: Promise<{ hash: string }> }) {
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  if (!rateLimit(`verify:${ip}`, 30, 60_000).allowed) return errorResponse("Too many requests.", 429);
+  const ip = getClientIp(request);
+  if (!(await rateLimit(`verify:${ip}`, 30, 60_000)).allowed) {
+    return errorResponse("Too many requests.", 429);
+  }
   const { hash } = await params;
   try {
     return successResponse(await getReceipt(hash, server as unknown as HorizonLike, EXPLORER_BASE));

@@ -19,7 +19,7 @@ import { POST as loginPost } from "@/app/api/auth/login/route";
 const post = (url: string, body: unknown) =>
   new Request(`http://localhost${url}`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", "x-forwarded-for": `10.0.0.${Math.floor(Math.random() * 250)}` },
+    headers: { "Content-Type": "application/json", "x-real-ip": `10.0.0.${Math.floor(Math.random() * 250)}` },
     body: JSON.stringify(body),
   }) as unknown as NextRequest;
 

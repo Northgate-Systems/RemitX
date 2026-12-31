@@ -29,6 +29,28 @@ No `.env`, no database, no credentials. The app starts with `DATA_MODE=memory`: 
 
 To use testnet features (balances, Friendbot funding, routes) you only need network access to Horizon. Non-XLM assets need an issuer, e.g. `STELLAR_USDC_ISSUER`; see `.env.example`.
 
+## Shared security storage
+
+RemitX uses a security store for distributed rate limiting, progressive login lockouts, and SEP-10 challenge replay protection.
+
+- **Development:** If Upstash credentials are not configured, the application uses an in-memory security store. Security state is local to the process and resets when the server restarts.
+- **Production:** Both `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` are required. The application fails closed if the shared store is not configured, rather than silently falling back to process-local storage.
+
+To configure Upstash:
+
+1. Create a Redis database at https://console.upstash.com/.
+2. Open the database details and copy its REST URL and REST token.
+3. Set these environment variables in your local environment or production deployment:
+
+```env
+UPSTASH_REDIS_REST_URL=
+UPSTASH_REDIS_REST_TOKEN=
+```
+
+Never commit real credentials to Git. Add them through your deployment platform's environment-variable settings.
+
+The shared store ensures that security decisions are consistent across application instances. Login lockouts are IP-based, and SEP-10 challenge transactions can only be consumed once.
+
 ## Checks
 
 ```bash

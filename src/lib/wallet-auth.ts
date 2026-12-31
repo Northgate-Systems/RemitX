@@ -13,6 +13,7 @@
  */
 import { Keypair, Networks, WebAuth } from "@stellar/stellar-sdk";
 import { assertTestnet } from "./testnet";
+import { getSecurityStore } from "./security-store";
 
 const CHALLENGE_TTL_SECONDS = 300;
 
@@ -21,7 +22,6 @@ const NETWORK_PASSPHRASE = Networks.TESTNET;
 
 const globalState = globalThis as unknown as {
   __remitxSep10Key?: Keypair;
-  __remitxUsedChallenges?: Map<string, number>;
 };
 
 /** Domain the challenge is bound to (host only, no scheme). */
@@ -62,13 +62,6 @@ export function createChallenge(clientAccount: string): { transaction: string; n
   return { transaction, networkPassphrase: NETWORK_PASSPHRASE };
 }
 
-function usedChallenges(): Map<string, number> {
-  if (!globalState.__remitxUsedChallenges) globalState.__remitxUsedChallenges = new Map();
-  const map = globalState.__remitxUsedChallenges;
-  const now = Date.now();
-  for (const [hash, expires] of map) if (expires < now) map.delete(hash);
-  return map;
-}
 
 export class WalletAuthError extends Error {}
 
@@ -77,44 +70,70 @@ export class WalletAuthError extends Error {}
  * Throws WalletAuthError for anything invalid (bad signature, wrong domain,
  * expired, tampered, or already used).
  */
-export function verifyChallenge(signedTransaction: string): { account: string } {
+export async function verifyChallenge(
+  signedTransaction: string
+): Promise<{ account: string }> {
   const domain = getHomeDomain();
   const server = getServerKeypair().publicKey();
+
+    let challenge: {
+    tx: ReturnType<typeof WebAuth.readChallengeTx>["tx"];
+    clientAccountID: string;
+  };
+
   try {
-    const { tx, clientAccountID } = WebAuth.readChallengeTx(
+    const result = WebAuth.readChallengeTx(
       signedTransaction,
       server,
       NETWORK_PASSPHRASE,
       domain,
       domain
     );
-    // Requires the server's signature (proves we issued it) and the client's.
+
     WebAuth.verifyChallengeTxSigners(
       signedTransaction,
       server,
       NETWORK_PASSPHRASE,
-      [clientAccountID],
+      [result.clientAccountID],
       domain,
       domain
     );
 
-    // Single-use within this process, keyed by the challenge hash (the SEP-10
-    // nonce is inside the signed tx). LIMITATION: not distributed; another
-    // instance cannot see this map, so multi-instance production needs a
-    // shared store with the same expiry. Keep the entry until the tx's own
-    // maxTime (plus clock skew), not merely TTL-from-verify.
-    const hash = tx.hash().toString("hex");
-    const used = usedChallenges();
-    if (used.has(hash)) throw new WalletAuthError("Challenge already used");
-    if (used.size >= 10_000) throw new WalletAuthError("Too many challenges; try again later");
-    const maxTime = Number(tx.timeBounds?.maxTime ?? 0);
-    used.set(hash, maxTime > 0 ? maxTime * 1000 + 60_000 : Date.now() + CHALLENGE_TTL_SECONDS * 1000);
-
-    return { account: clientAccountID };
-  } catch (err) {
-    if (err instanceof WalletAuthError) throw err;
+    challenge = result;
+  } catch {
     throw new WalletAuthError("Invalid or expired challenge");
   }
+
+  const { tx, clientAccountID } = challenge;
+
+  const hash = tx.hash().toString("hex");
+  const maxTime = Number(tx.timeBounds?.maxTime ?? 0);
+
+  const expiresAt =
+    maxTime > 0
+      ? maxTime * 1000 + 60_000
+      : Date.now() + CHALLENGE_TTL_SECONDS * 1000;
+
+  const ttlMs = expiresAt - Date.now();
+
+  if (ttlMs <= 0) {
+    throw new WalletAuthError("Challenge already expired");
+  }
+
+  // Infrastructure errors must propagate rather than become authentication errors.
+  const store = getSecurityStore();
+
+  const isNewChallenge = await store.setIfAbsent(
+    `sep10-used:${hash}`,
+    "1",
+    ttlMs
+  );
+
+  if (!isNewChallenge) {
+    throw new WalletAuthError("Challenge already used");
+  }
+
+  return { account: clientAccountID };
 }
 
 /** Placeholder identity for accounts created by wallet sign-in (reserved .invalid TLD). */

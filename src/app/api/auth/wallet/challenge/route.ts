@@ -4,6 +4,7 @@ import { createChallenge } from "@/lib/wallet-auth";
 import { isValidStellarPublicKey } from "@/lib/stellar-address";
 import { successResponse, errorResponse } from "@/lib/api-response";
 import { rateLimit, logSecurityEvent, readBodyWithLimit } from "@/lib/security";
+import { getClientIp } from "@/lib/client-ip";
 
 export const dynamic = "force-dynamic";
 
@@ -14,8 +15,8 @@ const bodySchema = z.object({
 /** Issues a SEP-10 challenge transaction for the wallet to sign. Nothing is submitted on-chain. */
 export async function POST(request: NextRequest) {
   try {
-    const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-    if (!rateLimit(`wallet-challenge:${ip}`, 20, 60_000).allowed) {
+    const ip = getClientIp(request);
+    if (!(await rateLimit(`wallet-challenge:${ip}`, 20, 60000)).allowed) {
       logSecurityEvent("rate_limited", { ip, endpoint: "wallet-challenge" });
       return errorResponse("Too many attempts. Please try again later.", 429);
     }
