@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
     const user = await getCurrentUser();
     if (!user) return unauthorizedResponse();
 
-    if (!rateLimit(`routes:${user.id}`, 60, 60_000).allowed) {
+    if (!(await rateLimit(`routes:${user.id}`, 60, 60_000)).allowed) {
       return errorResponse("Too many requests. Please try again shortly.", 429);
     }
 

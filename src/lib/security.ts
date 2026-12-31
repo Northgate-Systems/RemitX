@@ -1,37 +1,30 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
+import { getSecurityStore } from "./security-store";
 
-/**
- * ── Security utilities for RemitX ────────────────────────────────────────
- * Centralizes rate limiting, CSRF, sanitization, request size limits,
- * security event logging, and account lockout.
- */
 
-// ── In-memory rate limiter (per-process) ────────────────────────────────
-// NOTE: on Vercel / serverless each instance (and each cold start) gets its
-// own Map, so this is best-effort burst protection, not a global counter.
-// That's acceptable for abuse-throttling; don't rely on it for correctness.
-const rateBuckets = new Map<string, { count: number; resetAt: number }>();
-
-export function rateLimit(
+export async function rateLimit(
   key: string,
   limit: number,
   windowMs: number
-): { allowed: boolean; retryAfterMs: number } {
-  const now = Date.now();
-  const bucket = rateBuckets.get(key);
-
-  if (!bucket || bucket.resetAt <= now) {
-    rateBuckets.set(key, { count: 1, resetAt: now + windowMs });
-    return { allowed: true, retryAfterMs: 0 };
+): Promise<{ allowed: boolean; retryAfterMs: number }> {
+  if (!Number.isSafeInteger(limit) || limit <= 0) {
+    throw new Error("Rate limit must be a positive safe integer.");
   }
 
-  if (bucket.count >= limit) {
-    return { allowed: false, retryAfterMs: bucket.resetAt - now };
+  if (!Number.isSafeInteger(windowMs) || windowMs <= 0) {
+    throw new Error("Rate limit window must be a positive safe integer.");
   }
 
-  bucket.count += 1;
-  return { allowed: true, retryAfterMs: 0 };
+  const count = await getSecurityStore().incr(
+    `rate-limit:${key}`,
+    windowMs
+  );
+
+  return {
+    allowed: count <= limit,
+    retryAfterMs: count <= limit ? 0 : windowMs,
+  };
 }
 
 // ── CSRF token generation & validation ──────────────────────────────────
@@ -144,36 +137,70 @@ export function logSecurityEvent(
   console.log(`[SECURITY] ${JSON.stringify(entry)}`);
 }
 
-// ── Account lockout ─────────────────────────────────────────────────────
-const loginAttempts = new Map<string, { count: number; lockedUntil: number }>();
-export const MAX_LOGIN_ATTEMPTS = 5;
-export const LOCKOUT_DURATION_MS = 15 * 60 * 1000; // 15 minutes
+// ── Shared IP-based login protection ────────────────────────────────────
 
-export function checkAccountLockout(identifier: string): { locked: boolean; retryAfterMs: number } {
-  const record = loginAttempts.get(identifier);
-  if (!record) return { locked: false, retryAfterMs: 0 };
-  if (record.lockedUntil > Date.now()) {
-    return { locked: true, retryAfterMs: record.lockedUntil - Date.now() };
+const LOGIN_FAILURE_WINDOW_MS = 24 * 60 * 60 * 1000; // 24 hours
+
+const LOGIN_COOLDOWN_LEVELS = [
+  { attempts: 20, durationMs: 60 * 60 * 1000 }, // 1 hour
+  { attempts: 15, durationMs: 15 * 60 * 1000 }, // 15 minutes
+  { attempts: 10, durationMs: 5 * 60 * 1000 },  // 5 minutes
+  { attempts: 5, durationMs: 60 * 1000 },       // 1 minute
+];
+
+export async function checkAccountLockout(
+  ip: string
+): Promise<{ locked: boolean; retryAfterMs: number }> {
+  const store = getSecurityStore();
+  const value = await store.get(`login-cooldown:${ip}`);
+
+  if (!value) {
+    return { locked: false, retryAfterMs: 0 };
   }
-  // Lockout expired, reset
-  loginAttempts.delete(identifier);
-  return { locked: false, retryAfterMs: 0 };
+
+  const expiresAt = Number(value);
+  const retryAfterMs = expiresAt - Date.now();
+
+  if (!Number.isFinite(expiresAt) || retryAfterMs <= 0) {
+    await store.del(`login-cooldown:${ip}`);
+    return { locked: false, retryAfterMs: 0 };
+  }
+
+  return { locked: true, retryAfterMs };
 }
 
-export function recordFailedLogin(identifier: string): { locked: boolean; retryAfterMs: number } {
-  const record = loginAttempts.get(identifier) || { count: 0, lockedUntil: 0 };
-  record.count += 1;
-  if (record.count >= MAX_LOGIN_ATTEMPTS) {
-    record.lockedUntil = Date.now() + LOCKOUT_DURATION_MS;
-    record.count = 0;
-    logSecurityEvent("login_locked", { identifier });
+export async function recordFailedLogin(
+  ip: string
+): Promise<{ locked: boolean; retryAfterMs: number }> {
+  const store = getSecurityStore();
+
+  const attempts = await store.incr(
+    `login-failures:${ip}`,
+    LOGIN_FAILURE_WINDOW_MS
+  );
+
+  const level = LOGIN_COOLDOWN_LEVELS.find(
+    (item) => attempts >= item.attempts
+  );
+
+  if (level) {
+    const expiresAt = Date.now() + level.durationMs;
+
+    await store.set(
+      `login-cooldown:${ip}`,
+      String(expiresAt),
+      level.durationMs
+    );
   }
-  loginAttempts.set(identifier, record);
-  return checkAccountLockout(identifier);
+
+  return checkAccountLockout(ip);
 }
 
-export function resetLoginAttempts(identifier: string): void {
-  loginAttempts.delete(identifier);
+export async function resetLoginAttempts(ip: string): Promise<void> {
+  const store = getSecurityStore();
+
+  await store.del(`login-failures:${ip}`);
+  await store.del(`login-cooldown:${ip}`);
 }
 
 // ── Upload type whitelist ───────────────────────────────────────────────

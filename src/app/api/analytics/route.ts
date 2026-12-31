@@ -1,13 +1,14 @@
 import { NextResponse } from "next/server";
 import { rateLimit, logSecurityEvent } from "@/lib/security";
+import { getClientIp } from "@/lib/client-ip";
 
 // See note in src/app/api/health/route.ts — API routes must not pre-render.
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
   try {
-    const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-    const rl = rateLimit(`analytics:${ip}`, 60, 60_000);
+    const ip = getClientIp(request);
+    const rl = await rateLimit(`analytics:${ip}`, 60, 60_000);
     if (!rl.allowed) {
       logSecurityEvent("rate_limited", { ip, endpoint: "analytics" });
       return NextResponse.json({ success: false }, { status: 429 });

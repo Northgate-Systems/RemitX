@@ -13,6 +13,7 @@ import {
   logSecurityEvent,
   readBodyWithLimit,
 } from "@/lib/security";
+import { getClientIp } from "@/lib/client-ip";
 
 // API routes must not pre-render
 export const dynamic = "force-dynamic";
@@ -20,8 +21,8 @@ export const dynamic = "force-dynamic";
 export async function POST(request: NextRequest) {
   try {
     // Rate limit by IP
-    const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-    const rl = rateLimit(`login:${ip}`, 10, 60_000);
+    const ip = getClientIp(request);
+    const rl = await rateLimit(`login:${ip}`, 10, 60_000);
     if (!rl.allowed) {
       logSecurityEvent("rate_limited", { ip, endpoint: "login" });
       return errorResponse("Too many attempts. Please try again later.", 429);
@@ -38,9 +39,9 @@ export async function POST(request: NextRequest) {
     const normalizedEmail = sanitizeEmail(email);
 
     // Check account lockout
-    const lockout = checkAccountLockout(normalizedEmail);
+    const lockout = await checkAccountLockout(ip);
     if (lockout.locked) {
-      logSecurityEvent("login_locked", { email: normalizedEmail });
+      logSecurityEvent("login_locked", { ip });
       return errorResponse(
         `Account temporarily locked. Try again in ${Math.ceil(lockout.retryAfterMs / 60000)} minutes.`,
         429
@@ -56,14 +57,14 @@ export async function POST(request: NextRequest) {
 
     // Prevent user enumeration - same error for user not found and wrong password
     if (!user) {
-      recordFailedLogin(normalizedEmail);
+      await recordFailedLogin(ip);
       logSecurityEvent("login_failed", { email: normalizedEmail, reason: "user_not_found" });
       return errorResponse("Invalid email or password", 401);
     }
 
     const valid = await verifyPassword(password, user.passwordHash);
     if (!valid) {
-      recordFailedLogin(normalizedEmail);
+      await recordFailedLogin(ip);
       logSecurityEvent("login_failed", { email: normalizedEmail, reason: "wrong_password" });
       return errorResponse("Invalid email or password", 401);
     }
@@ -74,7 +75,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Success - reset attempts and log
-    resetLoginAttempts(normalizedEmail);
+    await resetLoginAttempts(ip);
     logSecurityEvent("login_success", { userId: user.id });
 
     const safeUser = toSafeUser(user);

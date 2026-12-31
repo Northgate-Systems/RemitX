@@ -5,6 +5,7 @@ import { setDemoCookie } from "@/lib/demo-mode";
 import { successResponse, errorResponse } from "@/lib/api-response";
 import { rateLimit, logSecurityEvent } from "@/lib/security";
 import { isDemoLoginEnabled } from "@/lib/demo-login-gate";
+import { getClientIp } from "@/lib/client-ip";
 
 export const dynamic = "force-dynamic";
 
@@ -22,8 +23,8 @@ export async function performDemoLogin(request: NextRequest): Promise<Response> 
     );
   }
   try {
-    const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-    const rl = rateLimit(`demo-login:${ip}`, 20, 60_000);
+    const ip = getClientIp(request);
+    const rl = await rateLimit(`demo-login:${ip}`, 20, 60_000);
     if (!rl.allowed) {
       logSecurityEvent("rate_limited", { ip, endpoint: "demo-login" });
       return errorResponse("Too many attempts. Please try again later.", 429);

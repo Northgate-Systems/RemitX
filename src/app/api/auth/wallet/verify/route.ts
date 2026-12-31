@@ -5,6 +5,7 @@ import { getCurrentUser, signToken, setSessionCookie, toSafeUser } from "@/lib/a
 import { verifyChallenge, WalletAuthError, walletPlaceholderEmail } from "@/lib/wallet-auth";
 import { successResponse, errorResponse } from "@/lib/api-response";
 import { rateLimit, logSecurityEvent, readBodyWithLimit } from "@/lib/security";
+import { getClientIp } from "@/lib/client-ip";
 
 export const dynamic = "force-dynamic";
 
@@ -18,8 +19,8 @@ const bodySchema = z.object({ transaction: z.string().min(1).max(8192) });
  */
 export async function POST(request: NextRequest) {
   try {
-    const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-    if (!rateLimit(`wallet-verify:${ip}`, 10, 60_000).allowed) {
+    const ip = getClientIp(request);
+    if (!(await rateLimit(`wallet-verify:${ip}`, 10, 60000)).allowed) {
       logSecurityEvent("rate_limited", { ip, endpoint: "wallet-verify" });
       return errorResponse("Too many attempts. Please try again later.", 429);
     }
@@ -28,7 +29,7 @@ export async function POST(request: NextRequest) {
 
     let account: string;
     try {
-      ({ account } = verifyChallenge(parsed.data.transaction));
+      ({ account } = await verifyChallenge(parsed.data.transaction));
     } catch (err) {
       if (err instanceof WalletAuthError) {
         logSecurityEvent("login_failed", { reason: "wallet_challenge_invalid" });
